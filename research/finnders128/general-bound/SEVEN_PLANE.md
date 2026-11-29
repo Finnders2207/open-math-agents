@@ -1,0 +1,11 @@
+# A 35-edge fractional half on the plane of order 49
+
+For every triangle-free Cayley graph on the additive plane over the field of seven elements, a fractional half spans at most 35 edges, giving a 24-vertex subset with at most 35 edges. This is the coefficient 5/343 in units of the squared graph order. The same coefficient applies to balanced blow-ups and their spanning subgraphs, by pulling back the fractional vertex weights and rounding.
+
+On a line through the origin, the nonzero points form three inverse pairs. Including any two pairs violates sum-freeness: for residues up to sign, doubling sends 1 to 2, 2 to 3 and 3 to 1. Thus each of the eight directions supplies four choices, including the empty one. The [direct enumeration](check_seven_plane.py) prunes exactly the choices introducing a forbidden sum and visits 10,171 inverse-closed sum-free sets.
+
+For each of the eight linear quotient directions collect the seven step counts x_i. Write a=x_0, which is either zero or two. Choose three full fibers, translated to indices 0,j,k. Their doubled internal cost is 7(3a+2x_j+2x_k+2x_(k−j)). In a fourth fiber i add three full vertices and one half vertex. Its edges to the three full fibers cost (7/2)(x_i+x_(i−j)+x_(i−k)). Internally this fourth fiber is empty or a seven-cycle. In the cycle take vertices 0,2,4 in full and vertex 6 with weight one half, in cyclic order. The additional internal cost is exactly one half.
+
+The verifier minimizes over quotient directions and choices of full and partial fibers. The maximum doubled cost across all connection sets is 70. This maximum concerns this explicit construction. Fractional mass transfer then gives the floor-sized set.
+
+The maximal connection sets fall into four orbits under invertible linear changes of coordinates. Their degrees are 14, 14, 12 and 8, and their orbit sizes are 24, 168, 252 and 84 respectively. A [second verifier](seven_plane_orbits.py) removes all proper subsets from the enumeration and explicitly visits each orbit. For each representative it checks a supplied set of 24 full vertices plus the origin at weight one half by summing actual edges. The four costs are 24.5, 31.5, 35 and 27. Every smaller connection set inherits a half from a containing maximal set.
