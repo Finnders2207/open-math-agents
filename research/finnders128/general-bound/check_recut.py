@@ -9,9 +9,9 @@ import check_maxcut as previous
 from recolor_exact import excludes
 
 
-def verify(target, index, budget, density):
+def verify(target, index, budget, density, stem='recut', rule=excludes):
     root = Path(__file__).resolve().parent
-    path = root / f'recut-{target.numerator}-{target.denominator}-{index}.json'
+    path = root / f'{stem}-{target.numerator}-{target.denominator}-{index}.json'
     small, middle, capped, big = json.loads(path.read_text())
     previous.T, previous.I, previous.R = target, budget, density
     counts = previous.counts = Counter()
@@ -33,7 +33,7 @@ def verify(target, index, budget, density):
             if label == 'm':
                 previous.rect(left, right, j_lo, j_hi)
             else:
-                assert label == 'r' and excludes(left, right, j_lo, j_hi, target, budget, density)
+                assert label == 'r' and rule(left, right, j_lo, j_hi, target, budget, density)
             counts[label] += 1
 
         previous.split(node['j'], lo, hi, mass)
