@@ -8,7 +8,7 @@ import sys
 from partition_potential import universal_bound
 
 
-def check_certificate(path):
+def check_certificate(path, report_tolerance=False):
     data = json.loads(Path(path).read_text())
     upper = F(data["upper"])
     sizes = list(map(F, data["sizes"]))
@@ -16,6 +16,7 @@ def check_certificate(path):
     assert sum(sizes) < 1 and len(data["steps"]) == len(sizes)
     assert universal_bound() <= F(35, 48)
     margins = []
+    tolerances = []
     for count, terms in enumerate(data["steps"], 1):
         masses = sizes[:count] + [1 - sum(sizes[:count])]
         rest = masses[-1]
@@ -23,11 +24,13 @@ def check_certificate(path):
         pairs = list(combinations(range(count + 1), 2)) + [(count, count)]
         coefficients = dict.fromkeys(pairs, 0)
         constant = F(0)
+        first_internal = F(0)
         total_weight = 0
         for spec, weight in terms:
             assert type(weight) is int and weight > 0
             total_weight += weight
             if spec == ["density"]:
+                first_internal += weight
                 for pair in pairs:
                     coefficients[pair] += weight
                 constant -= weight * upper / 2
@@ -54,6 +57,7 @@ def check_certificate(path):
                         z = F(location)
                     selected[free] = (missing - rest * z) / masses[free]
                 selected.append(z)
+                first_internal -= weight * selected[0]**2
                 assert all(0 <= f <= 1 for f in selected)
                 assert sum(a * f for a, f in zip(masses, selected)) == F(1, 2)
                 for i, j in pairs:
@@ -77,11 +81,18 @@ def check_certificate(path):
             minimum += min(0, value) * capacity
         assert total_weight > 0 and minimum > 0, (count, minimum)
         margins.append(minimum / total_weight)
+        if first_internal < 0:
+            tolerances.append(minimum / (-first_internal))
+    if report_tolerance:
+        return upper, sizes[0], min(tolerances, default=F(1))
     return upper, sizes[0], margins
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled.")
     for filename in sys.argv[1:]:
         upper, cap, margins = check_certificate(filename)
         print(filename, "density", upper, "independence <", cap,
-              "steps", len(margins), "minimum margin", min(margins))
+              "steps", len(margins), "minimum margin", min(margins),
+              "core edge tolerance (strict)", check_certificate(filename, True)[2])
