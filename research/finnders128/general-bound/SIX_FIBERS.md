@@ -1,0 +1,25 @@
+# Sparse halves from order-six and order-three characters
+
+Every triangle-free Cayley graph on the product of an elementary abelian 2-group and a cyclic group of order three has a half spanning at most n²/50 edges (rounding size down). In arbitrary finite abelian groups of exponent dividing six the same bound holds whenever a character of order six or two attains the least adjacency eigenvalue. The remaining case in higher ternary rank is a least eigenvalue attained only at characters of order three.
+
+Use β for the minimum fractional half cost divided by n². A profile takes values in [0,1] with mean one half and its cost sums products over unordered edges. Rounding along pairs of fractional entries preserves mass and can only lower the cost until at most one fraction remains. Dropping the last fraction gives the floor-sized conclusion. Write S for the inverse-closed connection set; triangle-freeness says (S+S)∩S is empty. For a nonempty graph let d and λ be degree and least adjacency eigenvalue divided by n. We use d+λ≤7/50. At character order two the balanced ±1 eigenvector has positive half of cost (d+λ)/8. [Cai, Chen and Zhang, Theorem 1](https://arxiv.org/abs/2610.14503)
+
+## A least character of order six
+
+Its six fibers each have h=n/6 vertices. Set xᵢ=|S∩Fᵢ|/h=x₋ᵢ, using indices modulo six. Since the group has exponent dividing six, a lift of a generator gives a splitting Z₆×K. The signless bound in these coordinates is
+
+    2x₀+3x₁+x₂ ≤ 21/25.
+
+Indeed the first character has real eigenvalue h(x₀+x₁−x₂−x₃) and degree h(x₀+2x₁+2x₂+x₃). The three consecutive fibers 0,1,2 cost h² times C=(3/2)x₀+2x₁+x₂. Multiplying the preceding inequality by 3/4 gives C≤63/100+(x₂−x₁)/4. Since the target is 18/25 in units of h², the only case left has x₂−x₁>9/25.
+
+Let B⊂K be the kernel coordinates of steps in F₂, of density w=x₂>9/25. Its sumset B+B avoids −B by triangle-freeness. Write H=stab(B+B), M=[K:H], and r for the number of H-cosets met by B. In K/H the sumset of the r occupied positions is aperiodic and avoids their r negatives. Kneser gives 2r−1≤M−r, while r≥wM>9M/25. Hence M<25/2 and M≡2 mod 3, since r>M/3 but 3r≤M+1. The order of K has only prime factors two and three, so M is two or eight. If M=8, r=3 and K/H is elementary abelian of order eight. Three distinct points in this group have at most four sums (zero and the three pair sums), contrary to Kneser's lower bound of five. Thus M=2, and B lies in the nonzero coset since B+B misses −B. [Kneser's addition theorem](https://arxiv.org/abs/1303.3539)
+
+The density w>9/25 fills more than half of that coset, so B−B fills the zero coset. In the refined Z₆×Z₂ quotient, all steps at 0 and ±2 have second coordinate b=1. Use the two balanced signs (−1)^b and (−1)^(b+i). Every even step changes both signs; an odd step preserves exactly one. For any translation preserving a sign on fraction f of all vertices, exactly f/2 of starting vertices have both endpoints positive, by balance. Dividing by two for unordered edges now gives β≤(2x₁+x₃)/48. Since w≤1/2, x₁<w−9/25≤7/50. If x₁>0, one step in F₁ translates B off S∩F₃, so x₃≤1−w. Then 2x₁+x₃<1−9/25+7/50=39/50. If x₁=0 and x₀>0, a step in F₀ translates S∩F₃ off itself, so x₃≤1/2. If both vanish the consecutive-fiber bound is C=w≤1/2. Each case meets the target.
+
+## Three identical layers
+
+The next substitution also applies to ordinary graphs. Let three layers be copies of an h-vertex set, with regular graph A inside each, of degree x₀h, and identical symmetric graph B between each pair, of degree x₁h (an edge uv of B gives interactions in both directions between two layers). Assume the three-layer graph is triangle-free. Then B is triangle-free, since a triangle of B lifts to a triangle visiting the three layers. A loop of B is likewise excluded.
+
+Suppose the eigenvalue from the three constant layer values 1,ζ,ζ², with ζ a primitive cube root, is least. It equals h(x₀−x₁). Thus 2x₀+x₁≤21/50. Take one full layer and a uniform half of a second. Its normalized cost in units h² is 5x₀/8+x₁/2≤21/100−3x₀/8. This meets the target 9/50 whenever x₀≥2/25. Otherwise take the same fractional sparse half of B in all three layers. If B admits a half of cost at most h²/50, its contributions between the layers total at most 6h²/50. Each inside layer contributes at most x₀h²/4 by its degree cap and the selected mass h/2. The sum is at most (6/50+3x₀/4)h²≤9h²/50. This proves a transfer theorem for any such A and B.
+
+For the stated product Γ=E×Z₃, a least character of order three has the ternary-coordinate fibers. Every step is its own negative on E. The steps in the two nonzero fibers consequently specify the same symmetric graph B on E. It has the sharp bound: every character of the elementary abelian group E is a real sign, so in the nonempty case a least character and d+λ≤7/50 give cost at most 7|E|²/400. The other character orders were treated above. When E is trivial, the only triangle-free possibility is edgeless. This completes the product theorem.
