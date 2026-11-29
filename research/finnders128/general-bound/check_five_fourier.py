@@ -4,15 +4,16 @@ from itertools import combinations, combinations_with_replacement, permutations,
 from math import gcd
 
 
-def phase_inequality():
+def phase_inequality(weights=(5, 5, 28, 10)):
+    av, az, cubic_vz, cubic_zv = weights
     # Each entry is a lower bound on 400000 cos(2 pi j/5).
     assert 223606**2 <= 5*100000**2 <= 223607**2
     def cosine(j):
         return (400000, 123606, -323607)[min(j % 5, -j % 5)]
 
     def coefficient(i, j, k):
-        return (5*(cosine(i-j) + cosine(2*(i-j))) +
-                28*cosine(i+2*j+2*k) + 10*cosine(i+j-2*k))
+        return (av*cosine(i-j) + az*cosine(2*(i-j)) +
+                cubic_vz*cosine(i+2*j+2*k) + cubic_zv*cosine(i+j-2*k))
 
     triples = tuple(product(range(4), repeat=3))
     coeff = {(i,j,k): sum(coefficient(a+1, b+1, c+1)
