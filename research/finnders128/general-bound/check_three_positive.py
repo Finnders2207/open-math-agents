@@ -80,3 +80,13 @@ for e in range(9):
         if not s[0] and not s[2]:
             assert sum(masses[v] for v in rows if v[:2] == (1, 1 - s[1])) == 8
 print("Three-test bounds verified, including 32 interval certificates and the twin reductions.")
+
+end = F(73, 100)
+u = end / 4
+z = 3 * u - F(1, 2)
+v = F(1, 2) - u - T / (1 - end)
+assert v >= F(6, 25)
+assert -F(1, 4) - T / (1 - end)**2 >= -F(3, 5)
+assert z <= F(1, 20)
+assert u**2 / 4 + z * v == F(343687, 17280000) < T
+print("Two one-sided neighborhoods verified through x = 73/100.")

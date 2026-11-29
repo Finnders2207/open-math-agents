@@ -80,3 +80,17 @@ Drop one of the two Y signs of the first genuine direction, of mass w≤U, and r
 For an exact short interval check, divide [1/2,29/50] into 32 intervals [l,r] of width 1/400. Since u decreases there, replace each u by u(l), each positive occurrence of x by r, and the factor 1−x by 1−l. All product factors are nonnegative. The largest of these rational upper bounds is 167828231/8537760000 < 1/50. The [exact replay](check_three_positive.py) includes all 32 comparisons.
 
 Together with the cases of zero and one genuine direction above, and the [three genuine pairs](THREE_PAIRWISE_INDEPENDENT.md), this proves the assertion for exactly three directions in all orientations.
+
+## Two one-sided directions
+
+Suppose precisely two neighborhoods occur and they are neither equal nor complementary. Write A for their intersection, B and C for their differences, and D for the rest of X. All four have global mass u=x/4. Every vertex of Y sees A and exactly one of B,C. The set Y is independent and D is anticomplete to Y.
+
+For x≤1/2 use Y alone. For 1/2≤x≤2/3 take all Y and the required x−1/2 from D, uniformly. Mantel gives cost at most (x−1/2)²/4≤1/144. For x≥4/5 either crossing neighborhood has independent mass at least 2/5, so independent-set completion applies.
+
+For 2/3≤x≤73/100 let ρ be the density between B and C. Take A and B together with mass b/2 uniformly from C. This costs ρub/2. Alternatively take all Y and D, with the remaining mass z=3x/4−1/2 taken uniformly from either B or C, choosing the class equiprobably. In a random transversal of D,B,C there are at most two edges. Thus the mean density from D to the chosen class is at most 1−ρ/2. The second half has expected cost at most
+
+    u²/4 + z[b/2+u(1−ρ/2)].
+
+If the first half costs more than T=1/50, substituting ρ>2T/(ub) in the second bound gives u²/4+zV(x), with V(x)=1/2−x/4−T/(1−x). This is increasing on the interval: V≥6/25, V′≥−3/5 and z≤1/20 give (zV)′≥(3/4)(6/25)−(1/20)(3/5)>0. At 73/100 the cost bound is 343687/17280000 < 1/50. Thus for two one-sided directions the only cut sizes still left by these arguments lie strictly between 73/100 and 4/5.
+
+In particular, under the stated pair-intersection condition, for **all x≥2/3** and any number of directions, the only remaining case is two one-sided directions in this open interval.
