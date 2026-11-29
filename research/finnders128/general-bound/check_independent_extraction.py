@@ -39,6 +39,41 @@ def check_stages(data, initial, report_tolerance=False):
                 for pair in pairs:
                     coefficients[pair] += weight
                 constant -= weight * upper / 2
+            elif spec[0] == "triangle":
+                indices = spec[1:]
+                assert len(indices) == 3 and sorted(indices) == indices
+                assert all(0 <= index <= count for index in indices)
+                assert indices[0] < indices[1] and (indices[1] < indices[2] or indices[2] == count)
+                for i,j in combinations(indices, 2):
+                    coefficients[i,j] += F(weight*(2 if i == j else 1), masses[i]*masses[j])
+                constant -= 2*weight
+            elif spec[0] in ("layer", "complement"):
+                from neighborhood_deletion import supported_cost
+                kind, mask, numerator, *part_counts = spec
+                assert 0 <= mask < 1 << count and 0 <= numerator <= 12
+                f = [F((mask >> i) & 1) for i in range(count)] + [F(numerator, 12)]
+                r = sum(x*y for x,y in zip(masses, f))
+                assert F(1,2) <= r <= 1
+                if kind == "layer":
+                    assert not part_counts
+                    constant += weight*supported_cost(r)
+                    def coefficient(i, j):
+                        return -f[i]*f[j]
+                else:
+                    k, = part_counts
+                    assert type(k) is int and k >= 3
+                    c = 1/(2*r)
+                    rem = (k*c) % 1
+                    v = (c*(1-c)-rem*(1-rem)/k)/(k-1)
+                    h = r-F(1,2)
+                    bound = F(1,2) if k == 3 else F(35,48)
+                    constant += weight*(2*r/50-v*r**3*bound/k)
+                    def coefficient(i, j):
+                        return -(1-f[i])*(1-f[j])-2*h+(h/r+2*r*v)*f[i]*f[j]
+                for i,j in pairs:
+                    coefficients[i,j] += weight*coefficient(i,j)
+                for i in range(initial):
+                    initial_internal[i] += weight*coefficient(i,i)
             elif spec[0] == "degree":
                 index, = spec[1:]
                 assert 0 <= index <= count

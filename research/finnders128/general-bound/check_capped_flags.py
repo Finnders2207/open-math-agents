@@ -121,13 +121,18 @@ def orbit_coefficients(data, filename):
             anchor = F(args[1]) if kind.endswith('_imb') else None
             assert anchor is None or anchor > 0
             intercept, slope = cut_line(hi, anchor)
+        if kind in ('trim','trim_imb','layer','layer_imb'):
+            from neighborhood_deletion import deletion_line
+            assert data.get('cut_method') == 'recursive'
+            anchor = F(args[1]) if kind.endswith('_imb') else None
+            intercept,slope,trim_tilt = deletion_line(hi,anchor,kind.startswith('layer'))
         if kind == 'three_color':
             from three_color_cut_rows import covered, colored_line
             values, anchor, orientation, mask, tilt = args
             assert data.get('cut_method') == 'recursive'
             assert covered(k, typ, dict(values), orientation, mask)
             intercept, slope = colored_line(hi, F(anchor), F(tilt))
-        if kind in ('profile', 'profile_imb', 'three_color'):
+        if kind in ('profile', 'profile_imb', 'three_color','trim','trim_imb','layer','layer_imb'):
             fractions = {index: F(value, 128) for index, value in args[0]}
             assert all(0 <= index < 1 << k and 0 <= value <= 1 for index, value in fractions.items())
         if kind in ('include', 'avoid'):
@@ -154,14 +159,16 @@ def orbit_coefficients(data, filename):
                     elif kind in ('a_cut','a_imb'):
                         same = (p in args[0]) == (q in args[0])
                         v = e*same-intercept-slope*F(1 if same else -1,4)
-                    elif kind in ('shore', 'shore_imb', 'profile', 'profile_imb', 'three_color'):
+                    elif kind in ('shore', 'shore_imb', 'profile', 'profile_imb', 'three_color','trim','trim_imb','layer','layer_imb'):
                         assert data.get('cut_method') == 'recursive'
-                        if kind in ('profile', 'profile_imb', 'three_color'):
+                        if kind in ('profile', 'profile_imb', 'three_color','trim','trim_imb','layer','layer_imb'):
                             x, y = fractions.get(p, 0), fractions.get(q, 0)
                         else:
                             x, y = int(p in args[0]), int(q in args[0])
                         v = (e*x*y - hi*F(x+y-1, 2) - intercept/2
                              - slope*F((2*x-1)*(2*y-1), 8))
+                        if kind in ('trim','trim_imb','layer','layer_imb'):
+                            v -= trim_tilt*(x+y-1)/4
                         if kind == 'three_color':
                             v -= orientation * F(tilt) * (x+y-1) / 4
                     elif kind in ('include', 'avoid'):
