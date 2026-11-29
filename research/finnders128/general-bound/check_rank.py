@@ -21,8 +21,11 @@ sign = [tuple(1 if adjacent(v,w) else -1 for v in rows) for w in cols]
 assert all(sum(s) == 0 for s in sign)
 assert all(sum(s) == 0 for s in zip(*sign))
 assert len({min(s,tuple(-t for t in s)) for s in sign}) == 3
-assert min(sum(adjacent(v,w) for v,w in combinations(half,2))
-           for half in combinations(vertices,5)) == 2
+edges = {frozenset((v,w)) for v,w in combinations(vertices,2) if adjacent(v,w)}
+five_sets = [{frozenset((v,w)) for v,w in combinations(half,2) if adjacent(v,w)}
+             for half in combinations(vertices,5)]
+assert min(map(len, five_sets)) == 2
+assert set.union(*(e for e in five_sets if len(e) == 2)) == edges
 q = Fraction(199,625)
 target = Fraction(199,10000)
 assert q/16 == target
