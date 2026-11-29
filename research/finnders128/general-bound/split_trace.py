@@ -11,7 +11,7 @@ def sqrt_upper(value):
     return F(floor + (floor**2 * value.denominator < numerator), scale)
 
 
-def excludes(left, right, j_lo, j_hi, target, budget, density, degree_limit=None, use_nonneighbors=False):
+def excludes(left, right, j_lo, j_hi, target, budget, density, degree_limit=None, use_nonneighbors=False, use_degree_excess=False):
     cap_degree=F(9,16)-8*target
     if degree_limit is not None:
         cap_degree = min(cap_degree, degree_limit)
@@ -32,6 +32,9 @@ def excludes(left, right, j_lo, j_hi, target, budget, density, degree_limit=None
     if p_lo <= a_hi:
         return False
     denom = 1 - (p_hi * a_hi / (4 * left) + delta / (4 * left**2)) / (p_lo - a_hi)
+    if use_degree_excess:
+        from degree_excess import coefficient
+        denom = max(denom, 1-coefficient(a_hi,p_lo,p_hi,delta))
     if denom <= 0:
         return False
     variance = p_hi * delta / denom

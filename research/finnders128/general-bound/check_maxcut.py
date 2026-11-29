@@ -17,9 +17,9 @@ def upper_j(c):
     if c<F(3,4):return I
     x=1-1/(2*c)
     return min(I,I-T+x*(1-2*x)/4+max(F(0),3-8*x)**2/32)
-def slopes(node,l,r,cap):
+def slopes(node,l,r,cap,cutoff=None):
     hi=4*r*r*upper_j(l)
-    if cap:hi=min(hi,2*l*(1-l)/(5*l-1))
+    if cap:hi=min(hi,cutoff(1-l)/2 if cutoff else 2*l*(1-l)/(5*l-1))
     counts['size neighborhoods']+=1
     if node==0:assert hi<=4*T;return
     assert set(node)=={'mu'} and r<1 and hi>4*T

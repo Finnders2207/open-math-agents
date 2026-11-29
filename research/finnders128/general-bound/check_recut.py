@@ -9,7 +9,7 @@ import check_maxcut as previous
 from recolor_exact import excludes
 
 
-def verify(target, index, budget, density, stem='recut', rule=excludes):
+def verify(target, index, budget, density, stem='recut', rule=excludes, cutoff=None):
     root = Path(__file__).resolve().parent
     path = root / f'{stem}-{target.numerator}-{target.denominator}-{index}.json'
     small, middle, capped, big = json.loads(path.read_text())
@@ -18,7 +18,7 @@ def verify(target, index, budget, density, stem='recut', rule=excludes):
     for tree, lo, hi, cap in ((small, F(1,2), F(3,4), False),
                                (middle, F(3,4), F(4,5), False),
                                (capped, F(4,5), F(1), True)):
-        previous.split(tree, lo, hi, lambda node,l,r: previous.slopes(node,l,r,cap))
+        previous.split(tree, lo, hi, lambda node,l,r: previous.slopes(node,l,r,cap,cutoff))
 
     def size(node, left, right):
         lo = target / (2 * right - 1)
