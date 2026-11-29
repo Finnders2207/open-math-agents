@@ -16,11 +16,12 @@ DIM = len(REPS)
 def label(x,y):
     return IDS[5*(x%5)+y%5]
 
-def box_ledger():
+def box_ledger(all_densities=False):
     boxes=[]
     def visit(box):
         a,b,w,A,B,W=box
-        if b>W or 5*(a+2*b+2*w)>6*N or 20*(A+2*B+2*W)<23*N: return
+        if b>W: return
+        if not all_densities and (5*(a+2*b+2*w)>6*N or 20*(A+2*B+2*W)<23*N):return
         if 200000*a+261803*b+38196*w>70000*N: return
         if 2*A+3*B+W<=N and 2*(w+max(a,b))>=N: return
         if (9*(N-w)**2-w*w)*A+(12*B+4*W)*(N-w)**2<=4*N*(N-w)**2: return
@@ -34,6 +35,7 @@ def box_ledger():
             # rotate to make its real part >= cos(pi/5)*L.
             assert b*w**3*64 > 441*(N-b)*(N-w)*(2*N//5-w)**2
             q=isqrt(PREC**2*b*w**3//(N**2*(N-b)*(N-w)))
+            if all_densities: assert q>PREC//10
             boxes.append((*box,q*809//1000))
             return
         left,right=list(box),list(box)
