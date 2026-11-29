@@ -4,13 +4,16 @@ from itertools import combinations, product
 from random import Random
 
 
-def verify(core, pairs):
+def verify(core, pairs, paired_anchor=False):
     """Compute the mean costs against actual core signatures in original mass units."""
     n = sum(core) + sum(M + l for M, l, _ in pairs)
     a = F(sum(core), n)
     if a > F(2, 5):
         return 'large core'
-    M, l, signature = max(pairs, key=lambda row: row[0])
+    anchors = [row for row in pairs if not paired_anchor or row[1]]
+    if not anchors:
+        return 'independent'
+    M, l, signature = max(anchors, key=lambda row: row[0])
     others = pairs.copy()
     others.remove((M, l, signature))
     L = sum(row[0] for row in pairs)
@@ -46,6 +49,7 @@ def verify(core, pairs):
 def run():
     counts = {}
     def record(core,pairs):
+        verify(core,pairs,paired_anchor=True)
         kind = verify(core,pairs)
         counts[kind] = counts.get(kind,0) + 1
     # Four equal core classes have exactly three complementary signatures.
