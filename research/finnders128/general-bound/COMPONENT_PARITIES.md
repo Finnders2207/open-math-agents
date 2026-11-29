@@ -1,0 +1,25 @@
+# Sparse halves from bipartite components on the two sides of a cut
+
+Split the vertices of a graph into X,Y so that each side induces a bipartite graph. Two-color every connected component within its side. Let d be the sum, over all components on both sides, of the absolute difference of its two color-class sizes, divided by n. For each X-component and Y-component count the crossing edges whose endpoints have equal colors and those whose endpoints have different colors. Sum the **smaller** of those two counts over all component pairs and divide by n² to obtain f. Both d and f are independent of how the color pairs are named.
+
+Some floor-sized half of the graph spans at most
+
+    [(9−sqrt(17))/256 + d/4 + f/2] n²
+
+edges. In particular n²/50 suffices if d+2f≤0.00379, with no condition on crossing density. For balanced components the sharper allowance **f≤1/400** also suffices for n²/50. If in addition f=0, equivalently if the union of every X-component and every Y-component induces a bipartite graph, the bound improves to (9−sqrt(17))n²/256. The union condition says exactly that each component pair has all its crossing edges of one parity, since the two-coloring of each connected component is unique up to a flip. Arbitrary triangles are allowed in the error estimate.
+
+## Proof
+
+Use vertex masses 1/n and edge costs normalized by n². The same argument works with real vertex masses of total one. For each component pair keep its majority parity and temporarily omit the other crossing edges. Fill in every allowed crossing edge of its majority parity, and complete each internal component to a complete bipartite graph on its two color classes. When both crossing counts are equal either parity suffices. The resulting comparison graph has no triangles. Make a zero-mass opposite class for a singleton if needed.
+
+Symmetrize the capacities of the two color classes in every component by replacing each class mass by their average. Within a nonempty class scale its vertex masses proportionally, and use a dummy vertex for an empty class. Each side's total mass stays fixed. The total positive difference between these symmetrized capacities and the originals is d/2. Each component now has two interchangeable masses with opposite crossing signatures, and every completed crossing degree is half the opposite mass.
+
+For clarity, keep track of which halves prove the [symmetric-orientation estimate](MATCHED_CUTS.md). Let x,b be the smaller and larger side masses, and let v_j be the relative masses of the components on the larger side. Write Q=Σv_j². The ordered internal density in that side is at most Q/2. Omitting a fixed fraction of one random color class from every larger-side component gives a half wholly on that side with expected cost at most xbQ/4, as in the neighborhood omission argument. Each such omitted collection is independent, every vertex has omission marginal 1−1/(2b), and the expected retained product on each edge is 1/b−1. This family incurs zero cost from the omitted minority crossing edges.
+
+A second family chooses one orientation of every larger-side component independently and uniformly. On the smaller side choose the cheaper color class of each component against that choice. The [Khinchin estimate](MATCHED_CUTS.md) gives mean completed cost at most xb(1−sqrt(Q/2))/8. The selected half and its simultaneous color reversal have identical completed cost: neither contains an internal edge, and reversing both labels preserves the crossing parity and the selected class masses for every pair. Randomize between these two choices with equal probability. For every original minority edge, at most one of the two choices selects both endpoints.
+
+For either family truncate each selected vertex mass to its original capacity. Truncation only decreases the comparison cost. In the second family the selected product for an original minority edge is at most its original weight product times the indicator that both endpoint colors are selected. Hence the expected extra cost from all such edges is at most f/2, measured in the original weights. In either family the lost mass is at most d/2. Refill to one half, incurring at most d/4 in new total edge cost since the selected neighbor mass is at most one half throughout. This argument allows an arbitrary distribution of crossing edges inside each parity class.
+
+The better family thus bounds the original minimum by xb min{Q/4,(1−sqrt(Q/2))/8}+f/2+d/4. Maximizing the minimum at the intersection of the two terms and using xb≤1/4 gives the claimed formula. Pairwise concave rounding gives the ordinary floor-sized set. The decimal condition follows by squaring 9−256(1/50−0.00379/4) and comparing with 17.
+
+For the sharper allowance keep the f/2 penalty only on the second family. With d=0, Q≤8/25 gives xbQ/4≤1/50 from the first family alone. If Q≥8/25, the second gives at most (1−2/5)/32+f/2≤1/50 when f≤1/400. In particular one can delete as many as n²/400 minority-parity edges to make every component pair bipartite and still obtain the conjectured bound on the original graph.
