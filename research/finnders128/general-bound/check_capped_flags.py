@@ -1,20 +1,52 @@
 """Exact seven-position verification for capped degree and independence certificates."""
 from collections import defaultdict
 from fractions import Fraction as F
+from functools import lru_cache
 from itertools import permutations
 from math import lcm
 import json
 import sys
 
-from adaptive_partition_rows import cut_line
+from adaptive_partition_rows import cut_line as adaptive_cut_line
 from check_adaptive_flags import triangle_free_labeled
+
+
+def labeled_orbits(n):
+    if n == 7:
+        candidates = set(triangle_free_labeled(7))
+    else:
+        assert n == 8
+        candidates = set()
+        for orbit in labeled_orbits(7):
+            base = min(orbit)
+            for mask in range(128):
+                if all(not (mask >> j & 1 and (base >> (j*(j-1)//2)) & ((1 << j)-1) & mask)
+                       for j in range(1, 7)):
+                    candidates.add(base + (mask << 21))
+    pairs = [(i,j) for j in range(n) for i in range(j)]
+    maps = [[1 << (max(p[i],p[j])*(max(p[i],p[j])-1)//2+min(p[i],p[j]))
+             for i,j in pairs] for p in permutations(range(n))]
+    while candidates:
+        rep = min(candidates)
+        ones = [i for i in range(len(pairs)) if rep >> i & 1]
+        orbit = {sum(mapping[i] for i in ones) for mapping in maps}
+        if n == 7:
+            assert orbit <= candidates
+        candidates.difference_update(orbit)
+        yield orbit
 
 
 def verify(filename):
     with open(filename) as src:
         data = json.load(src)
     n, lo, hi, cap = data['n'], F(data['lo']), F(data['hi']), F(data['cap'])
-    assert n == 7 and 0 <= lo <= hi <= cap <= F(1, 2) and hi >= F(4, 25)
+    cut_line = adaptive_cut_line
+    if data.get('cut_method') == 'recursive':
+        from recursive_partition_rows import cut_line, independence_margin, two_set_margin
+        assert max(independence_margin(hi, cap), two_set_margin(hi, cap)) >= 0
+    else:
+        assert 'cut_method' not in data
+    assert n in (7, 8) and 0 <= lo <= hi <= cap <= F(1, 2) and hi >= F(4, 25)
     tables = defaultdict(lambda: defaultdict(F))
     total = 0
     excess_weight = F(0)
@@ -22,13 +54,38 @@ def verify(filename):
         kind, k, typ, *args = spec
         assert type(weight) is int and weight > 0
         total += weight
-        assert 0 <= k <= n-2 and 0 <= typ < 1 << (k*(k-1)//2)
-        if kind == 'pair':
+        assert 0 <= k < n and 0 <= typ < 1 << (k*(k-1)//2)
+        if kind == 'local':
+            mask, limit = args
+            bound = F(limit)
+            assert data.get('cut_method') == 'recursive' and F(data['excess_tolerance']) == 0
+            assert 0 < mask < 1 << k
+            if mask.bit_count() == 1:
+                assert bound >= cap
+            else:
+                assert mask.bit_count() == 2 and 0 < bound <= F(1,2) and hi <= F(1,5)
+                r = 1-bound
+                assert F(2,25)*(1+r*r) >= r*hi
+            one = tables[k,typ,'one',0]
+            for pattern in range(1 << k):
+                one[pattern] += weight*(bound-bool(pattern & mask))
+            continue
+        assert k+2 <= n
+        if kind in ('pair', 'cap_pair'):
             assert k+4 <= n
             table = tables[k,typ,'pair',0]
+            capped = kind == 'cap_pair'
+            if capped:
+                root = args[1]
+                assert k+5 <= n and 0 <= root < k
+                fifth = tables[k,typ,'root_pair',root]
+                excess_weight += weight * F(max(abs(x) for a,x in args[0])**2,22500)
             for a, x in args[0]:
                 for b, y in args[0]:
-                    table[a,b] += F(weight*x*y, 22500)
+                    product = F(weight*x*y, 22500)
+                    table[a,b] += cap*product if capped else product
+                    if capped:
+                        fifth[a,b] -= product
             continue
         table = tables[k,typ,'base',0]
         if kind == 'cap_psd':
@@ -36,10 +93,20 @@ def verify(filename):
             assert k+3 <= n and 0 <= root < k and len(vector) == 1 << k
             third = tables[k,typ,'root',root]
             excess_weight += weight * F(max(map(abs,vector))**2,22500)
-        if kind in ('a_cut', 'a_imb'):
-            anchor = F(args[1]) if kind == 'a_imb' else None
+        if kind in ('a_cut', 'a_imb', 'shore', 'shore_imb', 'profile', 'profile_imb'):
+            anchor = F(args[1]) if kind.endswith('_imb') else None
             assert anchor is None or anchor > 0
             intercept, slope = cut_line(hi, anchor)
+        if kind in ('profile', 'profile_imb'):
+            fractions = {index: F(value, 128) for index, value in args[0]}
+            assert all(0 <= index < 1 << k and 0 <= value <= 1 for index, value in fractions.items())
+        if kind in ('include', 'avoid'):
+            allowed, mask = args
+            assert hi <= F(1, 5) and 0 < mask < 1 << k and mask.bit_count() <= 2
+            assert all(0 <= index < 1 << k and index & mask for index in allowed)
+            if kind == 'include':
+                assert k+3 <= n
+                extra_table = tables[k,typ,'fresh',tuple(sorted(allowed))]
         for p in range(1 << k):
             for q in range(1 << k):
                 for e in (0, 1):
@@ -57,16 +124,35 @@ def verify(filename):
                     elif kind in ('a_cut','a_imb'):
                         same = (p in args[0]) == (q in args[0])
                         v = e*same-intercept-slope*F(1 if same else -1,4)
+                    elif kind in ('shore', 'shore_imb', 'profile', 'profile_imb'):
+                        assert data.get('cut_method') == 'recursive'
+                        if kind in ('profile', 'profile_imb'):
+                            x, y = fractions.get(p, 0), fractions.get(q, 0)
+                        else:
+                            x, y = int(p in args[0]), int(q in args[0])
+                        v = (e*x*y - hi*F(x+y-1, 2) - intercept/2
+                             - slope*F((2*x-1)*(2*y-1), 8))
+                    elif kind in ('include', 'avoid'):
+                        x, y = int(p in allowed), int(q in allowed)
+                        v = (e-F(4,25))*(1-x)*(1-y)
+                        if kind == 'include':
+                            v = (hi*(1-2*x)*(1-2*y) + e*(x+y+x*y)
+                                 - F(4,25)*(1-x)*(1-y))
+                            extra_table[key] -= 2*weight*e*(x+y)
                     else:
                         raise ValueError(kind)
                     table[key] += weight*v
     denominator = lcm(*(x.denominator for tab in tables.values() for x in tab.values()))
-    groups = defaultdict(list)
+    short = defaultdict(list)
+    long = defaultdict(list)
+    fresh_positions = {'one':1, 'pair':4, 'root_pair':5, 'base':2, 'root':3, 'fresh':3}
     for (k,typ,rule,extra), tab in tables.items():
+        groups = short if k + fresh_positions[rule] <= 7 else long
         groups[k,typ].append((rule,extra,{key:int(x*denominator) for key,x in tab.items()}))
-    sizes = sorted({k for k,typ in groups})
+    short_sizes = sorted({k for k,typ in short})
+    long_sizes = sorted({k for k,typ in long})
 
-    def coefficient(g):
+    def contribution(g, groups, sizes):
         def edge(i,j):
             return g >> (j*(j-1)//2+i) & 1
         value = 0
@@ -79,29 +165,36 @@ def verify(filename):
                 return 2*((y << k)+x)+edge(i,j)
             key = pattern(k),pattern(k+1),edge(k,k+1)
             for rule,extra,tab in groups.get((k,typ), ()):
-                if rule == 'base':
+                if rule == 'one':
+                    value += tab[pattern(k)]
+                elif rule == 'base':
                     value += tab[key]
                 elif rule == 'root':
                     value += edge(extra,k+2)*tab[key]
-                else:
+                elif rule == 'fresh':
+                    if pattern(k+2) in extra:
+                        value += tab[key]
+                elif rule == 'pair' or edge(extra,k+4):
                     value += tab.get((flag(k,k+1),flag(k+2,k+3)),0)
         return value
 
-    labels = set(triangle_free_labeled(n))
-    count = len(labels)
-    pairs = [(i,j) for j in range(n) for i in range(j)]
-    maps = [[1 << (max(p[i],p[j])*(max(p[i],p[j])-1)//2+min(p[i],p[j]))
-             for i,j in pairs] for p in permutations(range(n))]
+    @lru_cache(None)
+    def short_value(mask):
+        return contribution(mask, short, short_sizes)
+
+    def coefficient(g):
+        if n == 7:
+            return contribution(g, short, short_sizes)
+        return short_value(g & ((1 << 21)-1)) + contribution(g, long, long_sizes)
+
     results = []
-    while labels:
-        rep = min(labels)
-        ones = [i for i in range(len(pairs)) if rep >> i & 1]
-        orbit = {sum(mapping[i] for i in ones) for mapping in maps}
-        assert orbit <= labels
-        avg = F(sum(map(coefficient, orbit)),len(orbit)*denominator*total)
-        assert avg < 0, (rep, avg)
+    count = 0
+    for orbit in labeled_orbits(n):
+        count += len(orbit)
+        avg = F(sum(map(coefficient, orbit)), len(orbit)*denominator*total)
+        assert avg < 0, (min(orbit), avg)
         results.append(avg)
-        labels.difference_update(orbit)
+    assert (len(results), count) == ((107, 133501) if n == 7 else (410, 4682270))
     tolerance = F(data['excess_tolerance'])
     assert tolerance >= 0
     assert max(results) + tolerance*excess_weight/total < 0
