@@ -1,4 +1,4 @@
-"""Replay the two rational density covers for the universal 31/1250 estimate."""
+"""Replay the two rational density covers for the universal 1239/50000 estimate."""
 from fractions import Fraction as F
 from functools import partial
 import sys
@@ -16,4 +16,4 @@ def check(index, target):
 if __name__ == '__main__':
     assert __debug__
     for index in ([int(sys.argv[1])] if len(sys.argv)>1 else [0,1]):
-        check(index, F(sys.argv[2]) if len(sys.argv)>2 else F(31,1250))
+        check(index, F(sys.argv[2]) if len(sys.argv)>2 else F(1239,50000))
