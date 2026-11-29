@@ -73,3 +73,28 @@ for d in (F(0), F(7, 20)):
     assert max(L * (1 + d / (1-a)), L * (1-q) + q*q/4) < F(1, 8)
 print(f"Verified {root_counts()} weighted root counts and "
       f"{concentration_counts()} deficit bounds; five-cycle minimum 1/50.")
+
+# At the endpoint the two first-order tests forbid any edge inside D.
+# Use a 1/20 grid with slack on both tests. A D1 vertex must either see
+# more than half of A or almost all of B if it can lie on an internal edge.
+rows = [(a, b) for a, b in product(range(21), repeat=2)
+        if (b <= 1 and a >= 19) or (2*a + b >= 39)]
+for a, b in rows:
+    for c, d in rows:
+        assert a + c > 20 or b + d > 20
+for edge in cycle:
+    i, j = edge
+    assert any(v not in edge and (min(i,v), max(i,v)) not in cycle
+               and (min(j,v), max(j,v)) not in cycle for v in range(5))
+print("Endpoint adjacency tests and all five exposed cycle edges verified.")
+
+# In either outside class the same-side first-order inequality alone
+# forbids internal edges, even before the larger class is identified.
+same_side = [(a, b) for a, b in product(range(21), repeat=2) if 2*a+b >= 39]
+assert all(a+c > 20 or b+d > 20 for a,b in same_side for c,d in same_side)
+for j in range(301, 400):
+    overlap = F(j, 1000)
+    union = F(4, 5) - overlap
+    upper = (F(2, 5) - overlap)**2 + union * (F(1, 2) - union) / 2
+    assert upper - F(1, 50) == (overlap-F(1,10))*(overlap-F(2,5))/2 < 0
+print("Both same-side tests and the larger-overlap cost identity verified.")

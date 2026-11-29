@@ -58,3 +58,7 @@ Here are the details of maximizing these upper bounds. When q≤2L, use the last
 This is convex in q, and its values at 2L and q₀ are bounded by the two terms of (3), respectively. For q≥max(q₀,2L) the bound is L(1−q)+q(d−aq)/[2(1−a)]. It decreases for q≥q₀ since its derivative at q₀ is −L+d(1−3a)/[2(1−a)(1+a)]≤0. Its value at q₀ gives the second term. This proves (3).
 
 For example take x=10/13, h=3/4, and suppose P sees on average at least 33u/20 vertices of A∪B in normalized mass. Then d≤7/20, k=3/5, θ=338/625 and L=148/1875. At a=1/3, both terms of (3) are less than 1/8 for 0≤d≤7/20 (the second is convex, so its endpoints suffice). Hence if K≥1/8, this configuration also satisfies the sparse-half conjecture, allowing arbitrary B–C edges and arbitrary Y class sizes with the stated orientation.
+
+## Endpoint stability for arbitrary outside class sizes
+
+There exists ε>0 such that every graph with the two one-sided directions and 4/5−ε≤x≤4/5 satisfies the target. Indeed the two independent neighborhoods have masses x/2 and overlap x/4. The [overlapping-independent-set theorem](TWO_LARGE_INDEPENDENT_SETS.md) applies as these tend to 2/5 and 1/5. It also identifies the uniform five-cycle blow-up as the only graph attaining fractional equality at x=4/5. The tolerance is existential.
