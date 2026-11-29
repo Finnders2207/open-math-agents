@@ -22,7 +22,7 @@ def mu(n):
     return -sum(mu(d) for d in divisors(n) if d < n)
 
 
-def verify(m):
+def verify(m, signless_limit=F(7, 50), target=F(89, 4500)):
     # Compute autocorrelations from the actual profile, including a half-weight
     # vertex when m is odd. Group the shifts by their additive orders.
     h = m // 2
@@ -56,9 +56,9 @@ def verify(m):
             continue
         residual = sum(max(0, coeff[t] - v*signless[t]) *
                        (F(1, 2) if t == 3 else 1) for t in orders)
-        bound = (v*F(7, 50) + residual/m)/8
+        bound = (v*signless_limit + residual/m)/8
         best = bound if best is None else min(bound, best)
-    assert best <= F(89, 4500), (m, best)
+    assert best <= target, (m, best)
     return best
 
 
@@ -73,3 +73,5 @@ if __name__ == '__main__':
             checked.append((verify(m), m))
     print('Finite character orders:', len(checked), 'largest tested:', max(m for _, m in checked))
     print('Largest bound and its order:', *max(checked))
+    near = [(verify(m, F(17, 120), F(1, 50)), m) for _, m in checked]
+    print('Largest near-rational bound and its order:', *max(near))
