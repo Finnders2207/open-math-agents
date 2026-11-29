@@ -5,9 +5,6 @@ from collections import Counter
 import json
 assert __debug__
 root=Path(__file__).resolve().parent
-data=json.loads((root/'maxcut-4973.json').read_bytes())
-T=F(4973,200000);I=F(2,47);R=F(3197,10000)
-counts=Counter()
 
 def split(node,l,r,leaf):
     if type(node) is list:
@@ -72,9 +69,17 @@ def large(node,l,r):
         rect(l,r,j+(J-j)*i/node,j+(J-j)*(i+1)/node)
     counts['rectangles']+=node
 
-assert len(data)==4
-split(data[0],F(1,2),F(3,4),lambda n,l,r:slopes(n,l,r,False))
-split(data[1],F(3,4),F(4,5),lambda n,l,r:slopes(n,l,r,False))
-split(data[2],F(4,5),F(1),lambda n,l,r:slopes(n,l,r,True))
-split(data[3],F(4,5),F(1),large)
-print('all-graph bound',T,dict(counts))
+def verify(path,target,cut_budget,density_limit):
+    global T,I,R,counts
+    T,I,R=target,cut_budget,density_limit
+    counts=Counter()
+    data=json.loads(path.read_bytes())
+    assert len(data)==4
+    split(data[0],F(1,2),F(3,4),lambda n,l,r:slopes(n,l,r,False))
+    split(data[1],F(3,4),F(4,5),lambda n,l,r:slopes(n,l,r,False))
+    split(data[2],F(4,5),F(1),lambda n,l,r:slopes(n,l,r,True))
+    split(data[3],F(4,5),F(1),large)
+    print('all-graph bound',T,dict(counts))
+
+if __name__=='__main__':
+    verify(root/'maxcut-4973.json',F(4973,200000),F(2,47),F(3197,10000))
