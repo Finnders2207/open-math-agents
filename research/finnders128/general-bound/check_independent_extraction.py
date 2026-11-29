@@ -9,28 +9,33 @@ from partition_potential import universal_bound
 
 
 def check_certificate(path, report_tolerance=False):
-    data = json.loads(Path(path).read_text())
+    return check_stages(json.loads(Path(path).read_text()), 1, report_tolerance)
+
+
+def check_stages(data, initial, report_tolerance=False):
     upper = F(data["upper"])
     sizes = list(map(F, data["sizes"]))
     assert 0 < upper <= F(1, 2) and sizes and all(a > 0 for a in sizes)
-    assert sum(sizes) < 1 and len(data["steps"]) == len(sizes)
+    assert sum(sizes) < 1 and 1 <= initial <= len(sizes)
+    assert len(data["steps"]) == len(sizes)-initial+1
     assert universal_bound() <= F(35, 48)
     margins = []
     tolerances = []
-    for count, terms in enumerate(data["steps"], 1):
+    for count, terms in enumerate(data["steps"], initial):
         masses = sizes[:count] + [1 - sum(sizes[:count])]
         rest = masses[-1]
         next_size = sizes[count] if count < len(sizes) else F(1)
         pairs = list(combinations(range(count + 1), 2)) + [(count, count)]
         coefficients = dict.fromkeys(pairs, 0)
         constant = F(0)
-        first_internal = F(0)
+        initial_internal = [F(0)]*initial
         total_weight = 0
         for spec, weight in terms:
             assert type(weight) is int and weight > 0
             total_weight += weight
             if spec == ["density"]:
-                first_internal += weight
+                for i in range(initial):
+                    initial_internal[i] += weight
                 for pair in pairs:
                     coefficients[pair] += weight
                 constant -= weight * upper / 2
@@ -57,7 +62,8 @@ def check_certificate(path, report_tolerance=False):
                         z = F(location)
                     selected[free] = (missing - rest * z) / masses[free]
                 selected.append(z)
-                first_internal -= weight * selected[0]**2
+                for i in range(initial):
+                    initial_internal[i] -= weight * selected[i]**2
                 assert all(0 <= f <= 1 for f in selected)
                 assert sum(a * f for a, f in zip(masses, selected)) == F(1, 2)
                 for i, j in pairs:
@@ -81,8 +87,9 @@ def check_certificate(path, report_tolerance=False):
             minimum += min(0, value) * capacity
         assert total_weight > 0 and minimum > 0, (count, minimum)
         margins.append(minimum / total_weight)
-        if first_internal < 0:
-            tolerances.append(minimum / (-first_internal))
+        least = min(initial_internal)
+        if least < 0:
+            tolerances.append(minimum / (-least))
     if report_tolerance:
         return upper, sizes[0], min(tolerances, default=F(1))
     return upper, sizes[0], margins

@@ -36,9 +36,8 @@ def labeled_orbits(n):
         yield orbit
 
 
-def verify(filename):
-    with open(filename) as src:
-        data = json.load(src)
+def orbit_coefficients(data, filename):
+    """Return the normalized rational coefficients before testing their signs."""
     n, lo, hi, cap = data['n'], F(data['lo']), F(data['hi']), F(data['cap'])
     cut_line = adaptive_cut_line
     if data.get('cut_method') == 'recursive':
@@ -54,6 +53,12 @@ def verify(filename):
     else:
         assert 'cut_method' not in data
     assert n in (7, 8) and 0 <= lo <= hi <= cap <= F(1, 2) and hi >= F(4, 25)
+    union_cap = None
+    if 'bipartite_extraction' in data:
+        from pathlib import Path
+        from check_bipartite_extraction import verify as verify_bipartite
+        proof_hi, union_cap, _ = verify_bipartite(Path(filename).with_name(data['bipartite_extraction']))
+        assert data.get('cut_method') == 'recursive' and F(data['excess_tolerance']) == 0 and hi <= proof_hi
     tables = defaultdict(lambda: defaultdict(F))
     total = 0
     excess_weight = F(0)
@@ -72,33 +77,45 @@ def verify(filename):
             else:
                 assert mask.bit_count() == 2 and 0 < bound <= F(1,2) and hi <= F(1,5)
                 r = 1-bound
-                assert F(2,25)*(1+r*r) >= r*hi
+                assert F(2,25)*(1+r*r) >= r*hi or (union_cap is not None and bound >= union_cap)
             one = tables[k,typ,'one',0]
             for pattern in range(1 << k):
                 one[pattern] += weight*(bound-bool(pattern & mask))
             continue
         assert k+2 <= n
-        if kind in ('pair', 'cap_pair'):
+        if kind in ('pair', 'cap_pair', 'union_pair'):
             assert k+4 <= n
             table = tables[k,typ,'pair',0]
-            capped = kind == 'cap_pair'
+            capped = kind != 'pair'
+            bound = union_cap if kind == 'union_pair' else cap
             if capped:
                 root = args[1]
-                assert k+5 <= n and 0 <= root < k
-                fifth = tables[k,typ,'root_pair',root]
+                assert k+5 <= n
+                if kind == 'union_pair':
+                    assert bound is not None and 0 < root < 1<<k and root.bit_count() == 2
+                    fifth = tables[k,typ,'union_pair',root]
+                else:
+                    assert 0 <= root < k
+                    fifth = tables[k,typ,'root_pair',root]
                 excess_weight += weight * F(max(abs(x) for a,x in args[0])**2,22500)
             for a, x in args[0]:
                 for b, y in args[0]:
                     product = F(weight*x*y, 22500)
-                    table[a,b] += cap*product if capped else product
+                    table[a,b] += bound*product if capped else product
                     if capped:
                         fifth[a,b] -= product
             continue
         table = tables[k,typ,'base',0]
-        if kind == 'cap_psd':
+        if kind in ('cap_psd','union_psd'):
             vector, root = args
-            assert k+3 <= n and 0 <= root < k and len(vector) == 1 << k
-            third = tables[k,typ,'root',root]
+            assert k+3 <= n and len(vector) == 1 << k
+            bound = union_cap if kind == 'union_psd' else cap
+            if kind == 'union_psd':
+                assert bound is not None and 0 < root < 1<<k and root.bit_count() == 2
+                third = tables[k,typ,'union',root]
+            else:
+                assert 0 <= root < k
+                third = tables[k,typ,'root',root]
             excess_weight += weight * F(max(map(abs,vector))**2,22500)
         if kind in ('a_cut', 'a_imb', 'shore', 'shore_imb', 'profile', 'profile_imb'):
             anchor = F(args[1]) if kind.endswith('_imb') else None
@@ -130,9 +147,9 @@ def verify(filename):
                         v = hi-e
                     elif kind == 'psd':
                         v = F(args[0][p]*args[0][q],22500)
-                    elif kind == 'cap_psd':
+                    elif kind in ('cap_psd','union_psd'):
                         product = F(vector[p]*vector[q],22500)
-                        v = cap*product
+                        v = bound*product
                         third[key] -= weight*product
                     elif kind in ('a_cut','a_imb'):
                         same = (p in args[0]) == (q in args[0])
@@ -160,7 +177,7 @@ def verify(filename):
     denominator = lcm(*(x.denominator for tab in tables.values() for x in tab.values()))
     short = defaultdict(list)
     long = defaultdict(list)
-    fresh_positions = {'one':1, 'pair':4, 'root_pair':5, 'base':2, 'root':3, 'fresh':3}
+    fresh_positions = {'one':1, 'pair':4, 'root_pair':5, 'base':2, 'root':3, 'fresh':3, 'union':3, 'union_pair':5}
     for (k,typ,rule,extra), tab in tables.items():
         groups = short if k + fresh_positions[rule] <= 7 else long
         groups[k,typ].append((rule,extra,{key:int(x*denominator) for key,x in tab.items()}))
@@ -186,6 +203,12 @@ def verify(filename):
                     value += tab[key]
                 elif rule == 'root':
                     value += edge(extra,k+2)*tab[key]
+                elif rule == 'union':
+                    if pattern(k+2) & extra:
+                        value += tab[key]
+                elif rule == 'union_pair':
+                    if pattern(k+4) & extra:
+                        value += tab.get((flag(k,k+1),flag(k+2,k+3)),0)
                 elif rule == 'fresh':
                     if pattern(k+2) in extra:
                         value += tab[key]
@@ -202,19 +225,25 @@ def verify(filename):
             return contribution(g, short, short_sizes)
         return short_value(g & ((1 << 21)-1)) + contribution(g, long, long_sizes)
 
-    results = []
+    results = {}
     count = 0
     for orbit in labeled_orbits(n):
         count += len(orbit)
         avg = F(sum(map(coefficient, orbit)), len(orbit)*denominator*total)
-        assert avg < 0, (min(orbit), avg)
-        results.append(avg)
+        results[min(orbit)] = avg
     assert (len(results), count) == ((107, 133501) if n == 7 else (410, 4682270))
+    return results, excess_weight/total, count
+
+
+def verify(filename):
+    with open(filename) as src:
+        data = json.load(src)
+    results, excess_weight, count = orbit_coefficients(data, filename)
     tolerance = F(data['excess_tolerance'])
     assert tolerance >= 0
-    assert max(results) + tolerance*excess_weight/total < 0
-    print(filename, lo, hi, cap, 'mean degree excess tolerance:', tolerance,
-          'types:',len(results),'labelings:',count,'largest coefficient:',max(results))
+    assert max(results.values()) + tolerance*excess_weight < 0
+    print(filename, data["lo"], data["hi"], data["cap"], 'mean degree excess tolerance:', tolerance,
+          'types:',len(results),'labelings:',count,'largest coefficient:',max(results.values()))
 
 
 if __name__ == '__main__':
