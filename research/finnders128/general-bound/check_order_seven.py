@@ -49,7 +49,7 @@ for size in (2,3):
     GROUPS.extend(g[1:] for g in sorted(reps))
 
 
-def verify(low_density, high_density, exponent_seven=False, lattice=0, survivors=None):
+def verify(low_density, high_density, exponent_seven=False, lattice=0, survivors=None, cell_width=0):
     @lru_cache(None)
     def summable(a,b,c):
         excess = a+b+c-N
@@ -102,6 +102,10 @@ def verify(low_density, high_density, exponent_seven=False, lattice=0, survivors
             if costs(lo,hi):
                 return
             axis = max(range(4),key=lambda i:hi[i]-lo[i])
+            if cell_width and hi[axis]-lo[axis] <= cell_width:
+                assert survivors is not None and not lattice
+                survivors.add(tuple(lo+hi))
+                return
             if survivors is not None and hi[axis]-lo[axis] <= 1:
                 assert lattice > 0
                 point = tuple((v*lattice+N-1)//N for v in lo)

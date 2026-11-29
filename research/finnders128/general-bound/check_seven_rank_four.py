@@ -23,12 +23,13 @@ def dense(terms,cap):
     g=gcd(*a) or 1
     return tuple(v//g for v in a)
 
-def common():
+def common(plane_kernel=49):
     out=set()
     def add(terms,cap):out.add(dense(terms,cap))
     for j in range(25):
         add([(j,1),(25+j,-1)],0)
-        add([(25+j,1),(j,-49)],0)
+        if plane_kernel:
+            add([(25+j,1),(j,-plane_kernel)],0)
         add([(j,7),(25,4)],7)
     for p in R:
         i=IX[p]
