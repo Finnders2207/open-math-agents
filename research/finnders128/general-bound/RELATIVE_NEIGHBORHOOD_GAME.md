@@ -1,0 +1,15 @@
+# A neighborhood-cover certificate for sparse halves
+
+Fix any partition of the vertices of a finite triangle-free graph into at least three nonempty parts. For a part V_i form a covering linear program. Give its vertices nonnegative weights z_x, minimize their sum, and require
+
+    Σ_{x∈V_i ∩ N(v)} z_x ≥ 1        for every v outside V_i.
+
+If **each** of these independent programs has a feasible solution of total weight at most 20000/7999, then G maps to the five-cycle. Consequently it satisfies Erdős's sparse-half bound. The programs only use crossing neighborhoods. The parts can contain edges and may be quite unequal. [Relative-degree proof](STABLE_FIFTHS.md) and [sparse-half theorem](https://www.math.uni-hamburg.de/home/schacht/2019/Andrasfai.pdf)
+
+Indeed normalize each feasible vector to a probability measure on its own part. All required relative neighbor masses are now at least p=7999/20000. The structural proof applies with separately normalized vertex measures and its conclusion is a homomorphism of the original, unweighted graph. Bipartite graphs also map to any fixed edge of the five-cycle.
+
+For feasible vectors containing zero entries, mix each probability vector with a fraction t of the uniform measure on its entire part. Every relative neighbor mass is at least (1−t)p. In the [scalar verifier](check_stable_fifths.py) all inequalities needed for separation, overlap, or intersection have strict slack at p. When p is decreased infinitesimally, set ε=2/5−p and keep τ=19/500. The non-strict interval enclosures and identities are algebraic in ε and valid on a neighborhood of 1/20000, as is seen directly from the formulas for q,l,U. The strict inequalities persist by continuity, including positivity of all denominators. Thus the proof still applies for sufficiently small positive t, and then every vertex has positive mass. No limit of graph homomorphisms is required.
+
+Equivalently, every counterexample to the sparse-half conjecture must satisfy the following obstruction for **every** such partition. There is some part V_i and a probability distribution μ on its complement such that every x in V_i sees **strictly less** than 7999/20000 of μ. Indeed the value of the finite game with payoff the adjacency entry (x,v) is both the maximum over distributions on V_i of the minimum mass seen by an outside vertex, and the minimum over distributions outside V_i of the maximum mass seen by a vertex of V_i. Finite minimax gives equality and compactness gives attainment. If all the values were at least p, scaling each maximizing distribution by 1/p would supply the feasible covers.
+
+For an example of the difference between the weighted test and counting neighbors, split each class of a complete five-cycle blow-up across three parts, with each label represented in each. In every part assign mass 1/5 to each label, spread uniformly across its vertices. All three games then achieve at least 2/5 even if the unweighted proportions in some parts are arbitrarily close to zero.
