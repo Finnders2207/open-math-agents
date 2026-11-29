@@ -1,0 +1,7 @@
+# A strict gap for rational least abelian Cayley graphs
+
+Every simple triangle-free abelian Cayley graph with a rational least adjacency eigenvalue has a floor-sized half of cost at most **287n²/14400**. The saving from n²/50 is n²/14400. For a least character of order three the earlier bound is 3/160. At all orders except three and six the [rational character estimate](RATIONAL_CHARACTERS.md) gives 89/4500. Both coefficients are smaller than 287/14400.
+
+For order six, use the [three-consecutive-fiber proof](ORDER_SIX_CHARACTER.md) with threshold w−b>7/20 in place of 9/25. Below the new threshold, C≤63/100+(7/20)/4=287/400 in units of h², where h=n/6. Above it, Kneser's inequality gives M<20 and M≡2 modulo 3, adding 14 and 17 to the previous possible kernel orders. At these orders the kernel is cyclic. The unfilled mass r−wM is below (M+1)/3−7M/20<1/2, so the support argument still holds. If a=0 and M≥5, then C≤3r/M−7/10≤1/2. If a=b=0 then C≤1/2 at all the orders. For a=0, b>0, M=2, the same sign test gives b+2w≤1 and C<1−7/20=13/20.
+
+For a>0 use the same Rayleigh inequality, replacing 9/25 by 7/20. Use t∈{3/4,7/8,1,9/8,3/2}. Given a triangle-wave entry v=D−4 min(s,D−s), the test vector now has integer entry 3D²v−v³. The [exact checker](check_order_six_gap.py) enumerates respectively 1,2,0,4,4,5,9,8 admissible supports in Z₂, Z₅, Z₂³, Z₂×Z₄, Z₈, Z₁₁, Z₁₄, Z₁₇. The largest bound among these 33 supports is 4115851/6074400<287/400. Hence C≤287/400 throughout, giving 287/14400 in units of n².
