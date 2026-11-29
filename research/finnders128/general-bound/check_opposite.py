@@ -19,7 +19,7 @@ def split(node,l,r,leaf):
 def upper_j(c):
     if c<F(3,4):return I
     x=1-1/(2*c)
-    return min(I,I-T+x*(1-2*x)/4+max(0,3-8*x)**2/32)
+    return min(I,I-T+x*(1-2*x)/4+max(F(0),3-8*x)**2/32)
 def slopes(node,l,r,cap):
     hi=4*r*r*upper_j(l)
     if cap:hi=min(hi,2*l*(1-l)/(5*l-1))
