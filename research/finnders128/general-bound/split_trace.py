@@ -11,7 +11,7 @@ def sqrt_upper(value):
     return F(floor + (floor**2 * value.denominator < numerator), scale)
 
 
-def excludes(left, right, j_lo, j_hi, target, budget, density, degree_limit=None):
+def excludes(left, right, j_lo, j_hi, target, budget, density, degree_limit=None, use_nonneighbors=False):
     cap_degree=F(9,16)-8*target
     if degree_limit is not None:
         cap_degree = min(cap_degree, degree_limit)
@@ -100,6 +100,23 @@ def excludes(left, right, j_lo, j_hi, target, budget, density, degree_limit=None
             if estimate is None:
                 return True
             cov_lo, field_var, slack = estimate
+            # Failure of the root-nonneighbor half bounds W+rZ as well as the cost.
+            available = 1 - cap_degree/b_lo
+            if use_nonneighbors and available >= a_hi and v < 1:
+                rate = a_hi/available
+                base_gap = this_base-target
+                gap = base_gap/(b_lo**2*a_lo) if base_gap >= 0 else base_gap/(b_hi**2*a_hi)
+                raw = max(gap*(1-u),gap*(1-v)) + rate*max(p_lo*(1-2*u),p_hi*(1-2*u))/2
+                ceiling = max(m_lo*raw,m_hi*raw)
+                center = rate*variance/2
+                radius2 = center**2 + variance*ceiling
+                if radius2 < 0:
+                    return True
+                cov_lo = max(cov_lo,-center-sqrt_upper(radius2))
+                field_var = min(field_var,ceiling-rate*cov_lo)
+                if field_var < 0 or cov_lo > sqrt_upper(variance*field_var):
+                    return True
+                slack = min(slack,b_hi**2*(repair*variance+a_hi/p_lo*sqrt_upper(variance*field_var)))
             scaled_cov = min(cov_lo / m_lo, cov_lo / m_hi)
             missing = max(p_lo * (1 - 2*u), p_hi * (1 - 2*u)) - 2 * scaled_cov
             if missing < 0:
