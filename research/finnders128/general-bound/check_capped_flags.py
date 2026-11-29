@@ -67,6 +67,48 @@ def orbit_coefficients(data, filename):
         assert type(weight) is int and weight > 0
         total += weight
         assert 0 <= k < n and 0 <= typ < 1 << (k*(k-1)//2)
+        if kind == 'complement_line':
+            from neighborhood_paths import complement_line
+            mask, patterns, raw_slope = args
+            assert data.get('cut_method') == 'recursive' and F(data['excess_tolerance']) == 0
+            assert 0 < mask < 1 << k and mask.bit_count() in (1,2) and k+2 <= n
+            limit = cap if mask.bit_count() == 1 else union_cap
+            assert limit is not None and all(0 <= p < 1<<k and p&mask for p in patterns)
+            slope = F(raw_slope)
+            base = complement_line(limit, slope)
+            allowed = set(patterns)
+            tab = tables[k,typ,'base',0]
+            for p in range(1<<k):
+                for q in range(1<<k):
+                    x,y = int(p not in allowed), int(q not in allowed)
+                    for e in (0,1):
+                        tab[p,q,e] += weight*((e-F(4,25))*x*y-slope*(x+y)/2-base)
+            continue
+        if kind in ('path_bound', 'path_square'):
+            from neighborhood_paths import path_upper
+            assert union_cap is not None
+            bound = path_upper(hi, cap, union_cap)
+            i, j, *vectors = args
+            assert 0 <= i < j < k
+            if kind == 'path_bound':
+                assert not vectors and k+2 <= n
+                tab = tables[k,typ,'base',0]
+                for p in range(1<<k):
+                    for q in range(1<<k):
+                        for e in (0,1):
+                            tab[p,q,e] += weight*(bound-e*((p >> i)&1)*((q >> j)&1))
+            else:
+                vector, = vectors
+                assert k+4 <= n and len(vector) == 1<<k
+                tab = tables[k,typ,'base',0]
+                path = tables[k,typ,'path',(i,j)]
+                for p in range(1<<k):
+                    for q in range(1<<k):
+                        product = F(weight*vector[p]*vector[q],22500)
+                        for e in (0,1):
+                            tab[p,q,e] += bound*product
+                            path[p,q,e] -= product
+            continue
         if kind == 'local':
             mask, limit = args
             bound = F(limit)
@@ -184,7 +226,7 @@ def orbit_coefficients(data, filename):
     denominator = lcm(*(x.denominator for tab in tables.values() for x in tab.values()))
     short = defaultdict(list)
     long = defaultdict(list)
-    fresh_positions = {'one':1, 'pair':4, 'root_pair':5, 'base':2, 'root':3, 'fresh':3, 'union':3, 'union_pair':5}
+    fresh_positions = {'one':1, 'pair':4, 'root_pair':5, 'base':2, 'root':3, 'fresh':3, 'union':3, 'union_pair':5, 'path':4}
     for (k,typ,rule,extra), tab in tables.items():
         groups = short if k + fresh_positions[rule] <= 7 else long
         groups[k,typ].append((rule,extra,{key:int(x*denominator) for key,x in tab.items()}))
@@ -208,6 +250,10 @@ def orbit_coefficients(data, filename):
                     value += tab[pattern(k)]
                 elif rule == 'base':
                     value += tab[key]
+                elif rule == 'path':
+                    i,j = extra
+                    if edge(i,k+2) and edge(k+2,k+3) and edge(j,k+3):
+                        value += tab[key]
                 elif rule == 'root':
                     value += edge(extra,k+2)*tab[key]
                 elif rule == 'union':

@@ -17,3 +17,17 @@ Failure requires T<c(1−c)E−G. For an upper density u this requires 4Tr²−(
 | 0.1914 | 0.19155 | 0.278 | 5783272101/156250000000000 |
 
 Run `python3 check_unrestricted_extension.py` with assertions enabled. It checks the margins, the interval endpoints and the [capped flag certificates](CAPPED_DEGREE_DENSITY.md). On each interval it averages the weighted inequalities over each of the 107 isomorphism classes of the 133,501 labeled triangle-free graphs on seven positions. All 107 averages are strictly negative, contradicting the nonnegative expectation under failure. This proves the claimed interval extension. The full conjecture remains open.
+
+## The interval through 0.1932
+
+For 193/1000≤ρ≤483/2500, the [independent-class certificate](layer-extract-773_4000-6_25.json) forces every independent set to have mass below 6/25 under failure. The [bipartite certificate](bipartite-97_500.json) forces every union of two neighborhoods to have mass below 447/1000. The [eight-position certificate](eight-483_2500.json) uses both caps and the asymmetric [neighborhood-deletion inequalities](NEIGHBORHOOD_DELETION.md). All 410 coefficients are strictly negative, covering 4,682,270 labeled graphs on eight vertices. Together with the earlier intervals this proves the sparse-half bound for every triangle-free graph with 2e(G)/n²≤0.1932.
+
+    python3 check_capped_flags.py eight-483_2500.json
+
+The largest normalized coefficient is −574624758088069474406073127801211683/13844454613324334686220693337829195776000000000. The proof uses exact rational arithmetic and requires no graph coloring assumption.
+
+## Extension through 773/4000
+
+The [next eight-position certificate](eight-773_4000.json) covers 483/2500≤ρ≤773/4000 (0.19325). It uses the same single-class and bipartite caps, together with an upper bound on the mass of three-edge walks between two specified vertices. The pair can be an edge or a nonedge. The [path proof](ROOTED_PATH_CAP.md) derives the bound by forming two complementary halves from their neighborhoods. The verifier checks all 410 types, including the rooted square tests. The largest normalized coefficient is −121928123525286823528417938559/15435652377600004167626141952000000000000.
+
+    python3 check_capped_flags.py eight-483_2500.json eight-773_4000.json

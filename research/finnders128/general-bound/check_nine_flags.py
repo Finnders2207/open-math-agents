@@ -210,6 +210,8 @@ def verify(filename):
     if lifted:
         subdata = dict(n=8,lo=str(lo),hi=str(hi),cap=str(cap),terms=lifted,
                        extraction=proof,cut_method='recursive',excess_tolerance='0')
+        if 'bipartite_extraction' in data:
+            subdata['bipartite_extraction'] = data['bipartite_extraction']
         values,_,_ = orbit_coefficients(subdata,path)
         by_child = {canonical(adjacency(m,8))[0]:mass*v for m,v in values.items()}
         assert len(by_child) == 410
