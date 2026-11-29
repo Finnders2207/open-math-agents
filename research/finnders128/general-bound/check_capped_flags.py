@@ -43,7 +43,14 @@ def verify(filename):
     cut_line = adaptive_cut_line
     if data.get('cut_method') == 'recursive':
         from recursive_partition_rows import cut_line, independence_margin, two_set_margin
-        assert max(independence_margin(hi, cap), two_set_margin(hi, cap)) >= 0
+        if 'extraction' in data:
+            from check_independent_extraction import check_certificate
+            from pathlib import Path
+            proof_upper, proof_cap, _ = check_certificate(
+                Path(filename).with_name(data['extraction']))
+            assert hi <= proof_upper and cap >= proof_cap
+        else:
+            assert max(independence_margin(hi, cap), two_set_margin(hi, cap)) >= 0
     else:
         assert 'cut_method' not in data
     assert n in (7, 8) and 0 <= lo <= hi <= cap <= F(1, 2) and hi >= F(4, 25)
@@ -97,7 +104,13 @@ def verify(filename):
             anchor = F(args[1]) if kind.endswith('_imb') else None
             assert anchor is None or anchor > 0
             intercept, slope = cut_line(hi, anchor)
-        if kind in ('profile', 'profile_imb'):
+        if kind == 'three_color':
+            from three_color_cut_rows import covered, colored_line
+            values, anchor, orientation, mask, tilt = args
+            assert data.get('cut_method') == 'recursive'
+            assert covered(k, typ, dict(values), orientation, mask)
+            intercept, slope = colored_line(hi, F(anchor), F(tilt))
+        if kind in ('profile', 'profile_imb', 'three_color'):
             fractions = {index: F(value, 128) for index, value in args[0]}
             assert all(0 <= index < 1 << k and 0 <= value <= 1 for index, value in fractions.items())
         if kind in ('include', 'avoid'):
@@ -124,14 +137,16 @@ def verify(filename):
                     elif kind in ('a_cut','a_imb'):
                         same = (p in args[0]) == (q in args[0])
                         v = e*same-intercept-slope*F(1 if same else -1,4)
-                    elif kind in ('shore', 'shore_imb', 'profile', 'profile_imb'):
+                    elif kind in ('shore', 'shore_imb', 'profile', 'profile_imb', 'three_color'):
                         assert data.get('cut_method') == 'recursive'
-                        if kind in ('profile', 'profile_imb'):
+                        if kind in ('profile', 'profile_imb', 'three_color'):
                             x, y = fractions.get(p, 0), fractions.get(q, 0)
                         else:
                             x, y = int(p in args[0]), int(q in args[0])
                         v = (e*x*y - hi*F(x+y-1, 2) - intercept/2
                              - slope*F((2*x-1)*(2*y-1), 8))
+                        if kind == 'three_color':
+                            v -= orientation * F(tilt) * (x+y-1) / 4
                     elif kind in ('include', 'avoid'):
                         x, y = int(p in allowed), int(q in allowed)
                         v = (e-F(4,25))*(1-x)*(1-y)
