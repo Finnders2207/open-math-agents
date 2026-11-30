@@ -4,6 +4,8 @@ Every triangle-free graph containing no five-cycle has a fractional half of unor
 
 Write β for minimum fractional half cost divided by n², Δ for maximum degree divided by n and ρ=2e(G)/n². Fractional vertex weights lie in [0,1] and have total n/2. Uniform weight 1/2 everywhere gives β≤ρ/8. Transferring weight between two fractional vertices gives a concave quadratic along the transfer, so an endpoint achieves at most the starting cost. Iterate, then round any remaining fraction down, obtaining floor(n/2) vertices at no greater cost.
 
+The earlier two-half argument gives the stronger n²/64 bound when a maximum-degree vertex lies on no five-cycle, and the earlier packing argument forces more than n⁵/3000000 pentagons in every counterexample. The improvement in this note is the degree-dependent inequality at the end, which for example forces more than 49n⁵/2500000 pentagons when the average degree is at least 3n/10. [Earlier half bound](NO_PENTAGON.md) · [Earlier count](PENTAGON_PACKING.md)
+
 ## The neighbourhoods at a root
 
 Use vertex masses divided by n and unordered edge counts divided by n². For v let A=N(v), with mass a. In the five-cycle-free case let B be all vertices with a neighbour in A, including v if A is nonempty, and let C be the rest. Triangle-freeness makes A independent and disjoint from B. The set B is also independent: an edge xy there has distinct neighbours p,q in A, giving the five-cycle v,p,x,y,q. An edge of B cannot touch v since B is disjoint from A. There are no A–C edges.
