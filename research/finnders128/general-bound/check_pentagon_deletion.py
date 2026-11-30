@@ -1,0 +1,69 @@
+"""Certify the multi-affine five-cycle neighbourhood inequalities on exact boxes."""
+from fractions import Fraction as F
+from functools import cache
+from itertools import product
+from math import lcm
+
+def verify(q,level=5):
+    p=F(1,5)-q
+    upper=F(1,5)+q
+    lo=(F(1,10)-q)/upper
+    hi=(F(1,2)-2*p)/p
+    assert 0<lo<=hi<=1
+    A=lo/5
+    I=(1+hi)/5
+    S=(2+hi**2)/5
+    K=(2+hi)/5
+    B=A-q*I/p
+    assert B>0 and S/2<=I and K>=F(1,2)
+    # Each entry of v records the core neighbour mass in a five-cycle class.
+    unit=lcm(p.denominator,upper.denominator)*2**level
+    lower=int(p*unit)
+    top=int(upper*unit)
+    coeff=(B,A/q,S,I,K,F(7,50)-3*q/25-K*q)
+    scale=lcm(*(v.denominator for v in coeff))
+    b,e,s,i,k0,free=(int(v*scale) for v in coeff)
+    @cache
+    def labels(v):
+        energy=e*sum(v[j]*v[(j+1)%5] for j in range(5))
+        def allowed(j):
+            miss=max(0,lower-v[j-1])+max(0,lower-v[(j+1)%5])
+            wrong=s*v[j]+i*(v[(j-2)%5]+v[(j+2)%5])
+            return b*unit*miss+energy>=unit*wrong
+        options=sum(1<<j for j in range(5) if allowed(j))
+        if energy+free*unit**2>=unit*k0*sum(v):
+            options|=32
+        return options
+    boxes=0
+    ranges=[(0,lower),(lower,top)]
+    todo=[tuple(zip(*parts)) for parts in product(ranges,repeat=5)]
+    while todo:
+        low,high=todo.pop()
+        boxes+=1
+        valid=63
+        for vertex in product(*zip(low,high)):
+            valid &= labels(vertex)
+            if not valid:break
+        if valid:continue
+        j=max(range(5),key=lambda ix:high[ix]-low[ix])
+        mid=(low[j]+high[j])//2
+        if mid==low[j]:
+            return False,boxes,low,high
+        a=list(high);a[j]=mid
+        btm=list(low);btm[j]=mid
+        todo.extend([(low,tuple(a)),(tuple(btm),high)])
+    return True,boxes
+
+if __name__=='__main__':
+    assert __debug__
+    result=verify(F(1,61))
+    assert result==(True,3342), result
+    b=F(1,5800)
+    delta=20*b/3
+    p=F(1,5)-2*delta
+    upper=F(1,5)+3*delta
+    lo=(F(1,10)-delta)/upper
+    hi=(F(1,2)-2*p)/p
+    assert 0<lo<=hi<1
+    assert 4*(2+hi**2)*b/(p*lo)<F(1,61)
+    print('PASS: all six choices verified across',result[1],'boxes; edge tolerance',b)
