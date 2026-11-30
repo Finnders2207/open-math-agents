@@ -21,3 +21,15 @@ The last inequality is pᵢ+1/(4pᵢ)≥1. At an interior q all three constraint
 gives t≤1/4. The coefficient M²/16 in the six-cycle lemma is sharp. Take equal side totals, p=(1/2,1/2,0) and q=(0,1/2,1/2).
 
 Now choose the lighter cycle, say X, whose mass is at most 1/2. Take the two X pairs given by the lemma and take the remaining pair from Y. No bridge is induced and the Y pair is independent. Thus the cost is at most 1/64. The selected mass differs from 1/2 by at most Δ/2, since replacing each selected pair mass by (xᵢ+yᵢ)/2 gives exactly 1/2. When Δ=0 this already proves the stronger conclusion. Otherwise trim excess, or fill a deficit at cost at most the maximum weighted degree times the added mass. We may assume every neighbourhood has mass at most 2/5, since otherwise the independence theorem supplies a sparse half. Hence β≤1/64+Δ/5, giving β≤1/50 for Δ≤7/320.
+
+## Arbitrary pair totals with equal weights at opposite vertices
+
+Suppose each antipodal pair divides its mass equally between its two members. The three xᵢ and three yᵢ can now be arbitrary, including zero. Then β≤1/50. If the largest independent mass is at most 2/5, the following elementary argument gives β≤961/51200.
+
+Put tᵢ=xᵢ+yᵢ and B=Σxᵢyᵢ. For i≠j, the union of pair i from X and pair j from Y is independent. Adding the bounds xᵢ+yⱼ≤2/5 and xⱼ+yᵢ≤2/5 leaves tₖ≥1/5 for the third index. Choosing one bipartition class in each cycle selects exactly half and costs B/4, since it takes exactly half of every pair.
+
+Let c=9/80. If mᵢ=min(xᵢ,yᵢ)≤c for every i, then mᵢ(tᵢ−mᵢ)≤c(tᵢ−c)+(c−1/10)². When tᵢ≥2c, the quadratic is increasing up to c. Otherwise its maximum tᵢ²/4 differs from c(tᵢ−c) by (c−tᵢ/2)²≤(c−1/10)². Hence B≤c(1−3c)+3(c−1/10)²=3/40, giving β≤3/160.
+
+Otherwise some column k has both masses at least c. Consider the union of pair k from X and the other two pairs from Y, and its complement. Use whichever has mass at least half. Let z≥c be the isolated pair's mass and v the larger of the other two pair masses. Fill from the isolated pair and the larger pair first. Any remaining deficit is (1/2−z−v)₊. Each unit of the smaller pair costs v/2, because its adjacent class in the larger pair has exactly half the mass v. For z≤1/2 the cost is at most (1/2−z)²/8≤961/51200. A larger z gives an independent half. Independent mass above 2/5 is already covered by Razborov. This proves the assertion.
+
+The [translation certificate](CLEBSCH_TRANSLATIONS.md) strengthens this elementary estimate. The two-cycle host is obtained by deleting a column from each layer of the sixteen-label crown model. For pair masses divided equally between their two vertices, the exact universal bound is 1/54, attained already on the two-cycle host.

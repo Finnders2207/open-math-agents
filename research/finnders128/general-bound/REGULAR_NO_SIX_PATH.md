@@ -61,3 +61,5 @@ To prove the reduction, take a weighted counterexample with the fewest positive 
 Conversely, Clebsch itself is induced-P₆-free: in a putative path on six vertices, choose its first edge. The last three vertices would form a three-vertex path outside its two neighbourhoods, which induce a matching. The forbidden path has no false twins, so blowing up the Clebsch vertices preserves its exclusion. Rational weights can be realized by blowing up classes, and strict violations persist under rational approximation and doubling to even order. This proves the equivalence for ordinary finite graphs as well.
 
 For the three-colourable subclass the reduction gives just [two twelve-vertex templates](THREE_COLOUR_CLEBSCH.md). The same note proves a quantitative sparse-half result on one of them using an antipodal-pair inequality for weighted six-cycles.
+
+On the sixteen-label target, any weighting invariant under a nonzero translation satisfies the conjecture. The exact optima under the two translation types are 1/64 and 1/54. A quantitative transfer also covers nearby asymmetric weights. [Translation proof and certificate](CLEBSCH_TRANSLATIONS.md)
