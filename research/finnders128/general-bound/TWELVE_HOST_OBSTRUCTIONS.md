@@ -1,6 +1,6 @@
 # Nineteen remaining triangle-free hosts on twelve vertices
 
-Let G admit a homomorphism to a triangle-free graph H on at most twelve vertices. Then G has a set of floor(n/2) vertices spanning at most n²/50 edges whenever H has maximum degree at most four, minimum degree at least four, at most twenty edges, or at least twenty-five edges. The degree and edge conditions refer to the unweighted host H. Class populations in G are arbitrary and any template edges may be omitted.
+Let G admit a homomorphism to a triangle-free graph H on at most twelve vertices. Then G has a set of floor(n/2) vertices spanning at most n²/50 edges whenever H has maximum degree at most four, minimum degree at least four, at most twenty edges, or at least twenty-five edges. The degree and edge conditions refer to the unweighted host H. Class populations in G are arbitrary and any template edges may be omitted. The conclusion also holds when H excludes either K₅ or K₃,₃ as a minor. In particular it holds for arbitrary weights on every planar triangle-free host of order at most twelve.
 
 More precisely, only nineteen isomorphism classes of H remain outside the following proof. All have twelve vertices. In order of edge counts 21 through 24 there are respectively 4, 8, 5 and 2 classes. Every one contains one of four 21-edge graphs as a spanning subgraph. These are necessary conditions for a counterexample. No counterexample is known among the nineteen.
 
@@ -23,3 +23,6 @@ Before taking isomorphism classes, the search retains 9, 15, 7 and 1 labelled su
 The [enumeration checker](check_twelve_obstruction_edges.py) prints adjacency masks for the four minimal graphs. Run it with the catalogue extracted from the order-eleven proof.
 
     python3 check_twelve_obstruction_edges.py erdos128_twelve_catalog_and_patterns.json.gz
+
+
+Each of the four minimal graphs contains **both** K₅ and K₃,₃ as minors. For each target the checker supplies disjoint connected vertex sets, one per target vertex, and verifies an edge between the corresponding sets for every required adjacency. These witnesses persist in every spanning supergraph. Excluding either minor therefore suffices, and in particular every planar host in the stated order range is covered.

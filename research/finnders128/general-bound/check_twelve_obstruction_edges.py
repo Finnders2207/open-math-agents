@@ -72,6 +72,31 @@ def inspect(start,targets):
     visit(tuple(start))
     return remaining,minimal,seen
 
+def check_minor(rows,target,blocks):
+    assert len(target)==len(blocks) and all(blocks)
+    assert sum(block.bit_count() for block in blocks)==12
+    assert all(not a&b for a,b in combinations(blocks,2))
+    assert sum(blocks)==(1<<12)-1
+
+    def neighbours(mask):
+        result=0
+        for v,neighbourhood in enumerate(rows):
+            if mask>>v&1:
+                result|=neighbourhood
+        return result
+
+    for block in blocks:
+        connected=block & -block
+        while True:
+            expanded=connected|(neighbours(connected)&block)
+            if expanded==connected:
+                break
+            connected=expanded
+        assert connected==block
+    for i,j in edges(target):
+        assert neighbours(blocks[i])&blocks[j]
+
+
 if __name__=='__main__':
     assert __debug__
     with gzip.open(sys.argv[1],'rt') as f:
@@ -101,6 +126,13 @@ if __name__=='__main__':
 
     bottoms=representatives(minimal)[21]
     assert len(bottoms)==4 and all(max(row.bit_count() for row in g)==5 for g in bottoms)
+    clique_blocks=[(132,304,513,1098,2048),(74,304,513,1156,2048),
+                   (148,258,513,1128,2048),(120,258,513,1156,2048)]
+    bipartite_blocks=[(74,132,304,513,1024,2048),(74,132,304,513,1024,2048),
+                      (104,148,258,513,1024,2048),(120,132,258,513,1024,2048)]
+    for g,c,b in zip(bottoms,clique_blocks,bipartite_blocks):
+        check_minor(g,[31^(1<<i) for i in range(5)],c)
+        check_minor(g,[56]*3+[7]*3,b)
     all_types={n:len(group) for n,group in representatives(unresolved).items()}
     assert all_types=={21:4,22:8,23:5,24:2}
     print('Unresolved isomorphism classes by edge count:',dict(sorted(all_types.items())))
