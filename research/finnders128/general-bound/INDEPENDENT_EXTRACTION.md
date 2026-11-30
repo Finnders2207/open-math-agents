@@ -5,6 +5,7 @@ Let G be triangle-free on n vertices. If every set of floor(n/2) vertices spans 
 | Ordered density 2e(G)/n² at most | Independence ratio strictly below | Witness |
 |---|---|---|
 | 0.193 | 0.240 | [Eight stages](extract-193_1000.json) |
+| 0.1935 | 0.241 | [Nine stages using two induced-set inequalities](extract-1935-241.json) |
 | 0.194 | 0.244 | [Eight stages](extract-97_500.json) |
 | 0.195 | 0.248 | [Eight stages](extract-39_200.json) |
 | 0.200 | 0.270 | [Five stages](extract-1_5.json) |
