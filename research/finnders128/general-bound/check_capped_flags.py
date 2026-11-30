@@ -59,6 +59,13 @@ def orbit_coefficients(data, filename):
         from check_bipartite_extraction import verify as verify_bipartite
         proof_hi, union_cap, _ = verify_bipartite(Path(filename).with_name(data['bipartite_extraction']))
         assert data.get('cut_method') == 'recursive' and F(data['excess_tolerance']) == 0 and hi <= proof_hi
+    union_bounds = {2: union_cap}
+    if 'three_color_extraction' in data:
+        from pathlib import Path
+        from check_three_color_extraction import verify as verify_three_color
+        proof_hi, three_cap, _, _ = verify_three_color(Path(filename).with_name(data['three_color_extraction']))
+        assert data.get('cut_method') == 'recursive' and F(data['excess_tolerance']) == 0 and hi <= proof_hi
+        union_bounds[3] = three_cap
     tables = defaultdict(lambda: defaultdict(F))
     total = 0
     excess_weight = F(0)
@@ -145,6 +152,8 @@ def orbit_coefficients(data, filename):
             assert 0 < mask < 1 << k
             if mask.bit_count() == 1:
                 assert bound >= cap
+            elif mask.bit_count() == 3:
+                assert 3 in union_bounds and bound >= union_bounds[3]
             else:
                 assert mask.bit_count() == 2 and 0 < bound <= F(1,2) and hi <= F(1,5)
                 r = 1-bound
@@ -158,12 +167,12 @@ def orbit_coefficients(data, filename):
             assert k+4 <= n
             table = tables[k,typ,'pair',0]
             capped = kind != 'pair'
-            bound = union_cap if kind == 'union_pair' else cap
+            bound = union_bounds.get(args[1].bit_count()) if kind == 'union_pair' else cap
             if capped:
                 root = args[1]
                 assert k+5 <= n
                 if kind == 'union_pair':
-                    assert bound is not None and 0 < root < 1<<k and root.bit_count() == 2
+                    assert bound is not None and 0 < root < 1<<k and root.bit_count() in (2,3)
                     fifth = tables[k,typ,'union_pair',root]
                 else:
                     assert 0 <= root < k
@@ -180,9 +189,9 @@ def orbit_coefficients(data, filename):
         if kind in ('cap_psd','union_psd'):
             vector, root = args
             assert k+3 <= n and len(vector) == 1 << k
-            bound = union_cap if kind == 'union_psd' else cap
+            bound = union_bounds.get(root.bit_count()) if kind == 'union_psd' else cap
             if kind == 'union_psd':
-                assert bound is not None and 0 < root < 1<<k and root.bit_count() == 2
+                assert bound is not None and 0 < root < 1<<k and root.bit_count() in (2,3)
                 third = tables[k,typ,'union',root]
             else:
                 assert 0 <= root < k
@@ -203,7 +212,12 @@ def orbit_coefficients(data, filename):
             assert data.get('cut_method') == 'recursive'
             assert covered(k, typ, dict(values), orientation, mask)
             intercept, slope = colored_line(hi, F(anchor), F(tilt))
-        if kind in ('profile', 'profile_imb', 'three_color','trim','trim_imb','layer','layer_imb'):
+        if kind == 'mass_profile':
+            anchor = F(args[1])
+            assert anchor > 0 and hi >= F(4,25)
+            center = F(1,2) + anchor
+            curvature = (hi - F(4,25))/(2*anchor)
+        if kind in ('mass_profile','profile', 'profile_imb', 'three_color','trim','trim_imb','layer','layer_imb'):
             fractions = {index: F(value, 128) for index, value in args[0]}
             assert all(0 <= index < 1 << k and 0 <= value <= 1 for index, value in fractions.items())
         if kind in ('include', 'avoid'):
@@ -227,6 +241,9 @@ def orbit_coefficients(data, filename):
                         product = F(vector[p]*vector[q],22500)
                         v = bound*product
                         third[key] -= weight*product
+                    elif kind == 'mass_profile':
+                        x,y = fractions.get(p,0),fractions.get(q,0)
+                        v = (e-F(4,25))*x*y + curvature*(x-center)*(y-center)
                     elif kind in ('a_cut','a_imb'):
                         same = (p in args[0]) == (q in args[0])
                         v = e*same-intercept-slope*F(1 if same else -1,4)

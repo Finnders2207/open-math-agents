@@ -27,3 +27,6 @@ Equivalently, let pₑ be the probability that both endpoints of edge e are sele
     λL + Σₑ max(pₑ−λ,0) ≤ Tn².
 
 One may take λ to be the entry at rank ceil(L) for positive L. This is an edge-by-edge form of the density estimate that survives choosing a spanning subgraph after the distribution has been fixed.
+
+
+Using the [0.1933 unrestricted ceiling](UNRESTRICTED_DENSITY_EXTENSION.md) in the same capacity argument gives β≤(200/1933)ρ for ρ≥0.1933, in particular β≤40/1933 at ρ=1/5. For properly three-colored triangle-free graphs, the [0.2415 ceiling](THREE_COLOR_DEFECT.md) gives β≤(40/483)ρ for ρ≥0.2415. This is at most 80/483 of the graph’s edge count. Independent thinning of a blow-up retains the proper coloring, so the proof applies to arbitrary nonnegative capacities bounded by one on each edge.

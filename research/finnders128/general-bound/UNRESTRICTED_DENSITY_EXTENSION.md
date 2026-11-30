@@ -31,3 +31,25 @@ The largest normalized coefficient is −574624758088069474406073127801211683/13
 The [next eight-position certificate](eight-773_4000.json) covers 483/2500≤ρ≤773/4000 (0.19325). It uses the same single-class and bipartite caps, together with an upper bound on the mass of three-edge walks between two specified vertices. The pair can be an edge or a nonedge. The [path proof](ROOTED_PATH_CAP.md) derives the bound by forming two complementary halves from their neighborhoods. The verifier checks all 410 types, including the rooted square tests. The largest normalized coefficient is −121928123525286823528417938559/15435652377600004167626141952000000000000.
 
     python3 check_capped_flags.py eight-483_2500.json eight-773_4000.json
+
+
+## Extension through 19327/100000
+
+At ordered density at most 0.19327 every finite triangle-free graph has a floor-sized half spanning at most n²/50 edges. For the interval above 773/4000 the new witness combines the independent-set cap 0.2399, the bipartite cap 0.447 and the three-colorable-subgraph cap 0.62. The last one bounds the union of any three neighborhoods. It multiplies squares of both single-vertex and pair-flag expectations in the certificate. No proper coloring of the whole graph is required. The largest of the 410 normalized rational coefficients is
+
+    −396544141941153611587740425368696813694550619 / 40727876165001549196973769750046439254124544000000000000.
+
+The direct replay checks all 4,682,270 labelings and the extraction prerequisites. [Eight-vertex certificate](eight-19327_100000.json) · [Three-neighborhood bound](THREE_COLOR_EXTRACTION.md)
+
+```
+python3 check_capped_flags.py eight-19327_100000.json
+```
+
+
+## Extension through 1933/10000
+
+The [combined eight-vertex certificate](eight-1933_10000.json) covers the entire interval from 773/4000 through 1933/10000 (0.1933). It uses the sharper independent-set cap 0.2399 and separates ordinary moment squares, capped squares, three-neighborhood squares and three-edge-walk squares together. Its largest normalized coefficient over all 410 types is −191271700507917084959201048589278543/1961990152980480019619901529804800000000000000. Every lower-density interval is covered by the preceding results.
+
+```
+python3 check_capped_flags.py eight-1933_10000.json
+```
