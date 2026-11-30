@@ -64,8 +64,10 @@ def graph_check(rows):
     edges = [(i, j) for i, row in enumerate(rows) for j in bits(row) if i < j]
     maximum = max(deg)
     matching = residual = path = square = pentagon_mass = 0
+    sum_residual_squares = 0
     for a, b in edges:
         outside = all_vertices ^ (rows[a] | rows[b])
+        sum_residual_squares += 2 * outside.bit_count()**2
         matching += 4*sum(1 for u, v in edges if outside >> u & 1 and outside >> v & 1)
         residual += 2*sum((rows[u] & outside).bit_count() for u in bits(outside))
         for u in bits(outside):
@@ -94,6 +96,11 @@ def graph_check(rows):
     if rho < F(1, 2):
         m, c = F(matching, n**4), F(square, n**4)
         assert 8*beta <= rho - 2*c/rho - (m/rho)**3/(2*(1-2*rho)**2)
+        s = F(sum_residual_squares, n**4)/rho
+        assert s == 1 - 4*F(sum(x*x for x in deg), n**3)/rho + 2*F(sum(x**3 for x in deg) + path, n**4)/rho
+        internal = m/rho
+        if internal:
+            assert 8*beta <= rho - 2*c/rho - internal**3/((s-2*internal/3)**2 + internal**2)
         if min(deg) == maximum:
             r, internal = 1-2*rho, m/rho
             assert 8*beta <= rho - 2*c/rho - internal**3/(r**4*(1-2*internal/(3*r*r))**2)
@@ -151,5 +158,8 @@ if __name__ == '__main__':
     r, internal = 1-2*d, d-4*d*d+2*c/d
     value = d - 2*c/d - internal**3/(r**4*(1-2*internal/(3*r*r))**2)
     assert value == F(8476141, 53067000) < F(4,25)
+    lower, upper = F(14,225), F(4,25)
+    irregular = d - 2*F(19,1000)/d - lower**3/((upper-2*lower/3)**2+lower**2)
+    assert irregular == F(979,6123) < F(4,25)
     assert F(11000,10800)*(1-F(25,27500))**2 > 1
     print(f'PASS: {count} labelled six-vertex graphs, {extra} larger graphs, {weights} cycle weightings.')

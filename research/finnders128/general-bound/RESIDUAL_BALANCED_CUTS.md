@@ -40,3 +40,28 @@ Average over uniform oriented edges. The means of j and Lₓᵧ are C₄/ρ and 
 
 
 For a concrete comparison, the pentagonal prism (two pentagons joined by a matching) has degree three on ten vertices and exactly five squares. Its labelled four-cycle density is 19/1000. The baseline gives 13/600, whereas (2) gives less than 19/1000 for β. This also applies to all its uniform blow-ups. For even order, (3) alone gives a balanced cut containing at least [δ/4 + δ³/(4(1−2δ/3)²)]n² edges: minimize the signed quadratic over balanced signs in [−1,1], round by transfers to signs ±1, and use crossing mass (δ/2−Q)/2.
+
+## A four-vertex bound retaining the irregular degrees
+
+For a uniformly oriented edge let s=E[r²] and m=M/ρ=E[Lₓᵧ]. The following stronger unrestricted form of (1) retains the degree information:
+
+    8β ≤ ρ − 2C₄/ρ − m³ / [(s−2m/3)²+m²].               (5)
+
+The correction is zero when m=0. The new input s also uses only four-vertex counts, since
+
+    s = 1 − 4 E[d²]/ρ + 2(E[d³]+t(P₄))/ρ.
+
+To prove (5), write G₀=Lₓᵧ³/[2(r²−2Lₓᵧ/3)²] for the guaranteed gain inside U, and set it to zero for an empty residual. The earlier saving relative to D/4 is at least u²D+(1/2−u)²G₀. The minimum over u is DG₀/[4(D+G₀)]. Using D≥Lₓᵧ/2 gives a saving in eight times the cost of at least
+
+    Lₓᵧ³ / [(r²−2Lₓᵧ/3)²+Lₓᵧ²].
+
+When an independent half already exists the same bound holds, since the saving D/4 is available. For f(x)=x³/[(1−2x/3)²+x²] the last display equals r²f(Lₓᵧ/r²). On [0,1/2], f is increasing and convex. With h=(1−2x/3)²+x² its second derivative is 2x(3−4x+x²/3)/h³. Averaging the perspective under weights r² proves (5), including roots with r=0 by zero contribution.
+
+**An irregular density window.** Suppose ρ=3/10, C₄≥19/1000 and V=E[(d−ρ)²]≤1/3000. Then β≤1/50. This allows standard deviation up to n/√3000 in the ordinary degrees, with no individual closeness condition.
+
+Indeed if Δ≥2/5, the large independent neighbourhood already gives the result. Otherwise write z=d−ρ. The identity t(P₄)=ρ³+2ρV+∫W(x,y)z(x)z(y) and 2z(x)z(y)≤z(x)²+z(y)² give t(P₄)≤ρ³+(2ρ+Δ)V. Thus m≥ρ−4ρ²+2C₄/ρ−4(2ρ+Δ)V/ρ≥14/225. Further,
+
+    s = (1−2ρ)² − 4(1−2ρ)V/ρ + E_edge[(z(x)+z(y))²]
+      ≤ (1−2ρ)² + 4(Δ−(1−2ρ))V/ρ ≤ 4/25.
+
+The last step uses Δ≤2/5=1−2ρ. The correction in (5) increases with m for m≤s/2 and decreases with s at fixed m. Substituting m=14/225 and s=4/25 bounds 8β by 979/6123, strictly less than 4/25. This proves the stated window. [Large-independent-set bound](https://arxiv.org/pdf/2104.09406)
