@@ -18,7 +18,7 @@ def path_upper(upper, cap, union_cap):
         bound = F(1,2) if k == 3 else F(35,48)
         gain = max(gain, r**2*(1-1/(4*k*variance))*(density-bound/k)/(2*(k-1))
                    if density >= bound/k and 4*k*variance >= 1 else F(0))
-    return upper/2-4*TARGET-gain
+    return F(upper)/2-4*TARGET-gain
 
 
 @lru_cache(None)
@@ -29,3 +29,22 @@ def complement_line(cap, slope):
     grid = 512
     return min(2*supported_cost(1-cap+cap*i/grid)-8*TARGET*(1-cap+cap*i/grid)**2
                -slope*(1-cap+cap*(i+1)/grid) for i in range(grid))
+
+
+@lru_cache(None)
+def overlap_parameters(cap, union_cap, anchor):
+    """Coefficients for a polynomial upper bound on paths with overlapping neighborhoods."""
+    assert 0 < anchor <= 1
+    gain = (-4*TARGET-path_upper(0,cap,union_cap))/(1-union_cap)**2
+    curvature = 4*TARGET/anchor**3
+    return gain, curvature, curvature*(1-anchor)**3
+
+
+def overlap_value(p, q, edge, i, j, orientation, parameters):
+    gain, curvature, error = parameters
+    pi,pj = (p>>i)&1,(p>>j)&1
+    qi,qj = (q>>i)&1,(q>>j)&1
+    first = pi-pj+orientation*pi*pj
+    second = qi-qj+orientation*qi*qj
+    return (F(edge*(1-pi*qj-qi*pj),2)-4*TARGET+error-curvature*first*second
+            -gain*(1-max(pi,pj))*(1-max(qi,qj)))

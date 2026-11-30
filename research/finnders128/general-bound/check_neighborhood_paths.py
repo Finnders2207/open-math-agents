@@ -4,7 +4,7 @@ from itertools import permutations
 from pathlib import Path
 
 from check_capped_flags import orbit_coefficients
-from neighborhood_paths import complement_line, path_upper
+from neighborhood_paths import complement_line, overlap_parameters, path_upper
 
 
 def check():
@@ -44,6 +44,32 @@ def check():
         total = 3*(bound*matched-walks)+F(2,22500)*(bound*prod-prod_walks)
         total += outside_edges-F(4,25)*outside-slope*outside_size/2-base*matched
         assert total/(5040*6) == actual
+    # Nonadjacent roots permit a nonempty intersection. Test both choices of side.
+    anchor = F(4,5)
+    gain, curvature, error = overlap_parameters(cap, union_cap, anchor)
+    data['terms'] = [[['overlap_bound',2,0,0,1,-1,str(anchor)],1],
+                     [['overlap_square',2,0,0,1,1,str(anchor),v],2]]
+    values,_,_ = orbit_coefficients(data,Path(__file__))
+    for graph,actual in values.items():
+        def edge(i,j):
+            a,b = sorted((i,j))
+            return (graph >> (b*(b-1)//2+a)) & 1
+        moments = [[0]*4 for _ in range(2)]
+        for x,y,i,j,k,l in permutations(range(7),6):
+            if edge(x,y):
+                continue
+            xi,yi,xj,yj = edge(x,i),edge(y,i),edge(x,j),edge(y,j)
+            outside = (1-max(xi,yi))*(1-max(xj,yj))
+            twice_edges = edge(i,j)*(1-2*xi*yj)
+            flags = v[edge(x,k)+2*edge(y,k)]*v[edge(x,l)+2*edge(y,l)]
+            for row,sign,weight in zip(moments,(-1,1),(1,flags)):
+                square = (xi-yi+sign*xi*yi)*(xj-yj+sign*xj*yj)
+                for pos,value in enumerate((twice_edges,1,square,outside)):
+                    row[pos] += weight*value
+        def evaluate(row):
+            edges,count,squared,outside = row
+            return F(edges,2)+(error-F(2,25))*count-curvature*squared-gain*outside
+        assert (evaluate(moments[0])+F(2,22500)*evaluate(moments[1]))/(3*5040) == actual
     print(len(values), 'exact rooted path and complement comparisons passed')
 
 

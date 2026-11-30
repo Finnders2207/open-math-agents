@@ -67,6 +67,35 @@ def orbit_coefficients(data, filename):
         assert type(weight) is int and weight > 0
         total += weight
         assert 0 <= k < n and 0 <= typ < 1 << (k*(k-1)//2)
+        if kind in ('overlap_bound','overlap_square'):
+            from neighborhood_paths import overlap_parameters, overlap_value
+            i,j,sign,anchor,*vectors = args
+            assert union_cap is not None and 0 <= i < j < k and sign in (-1,1)
+            assert k+2 <= n
+            parameters = overlap_parameters(cap,union_cap,F(anchor))
+            if kind == 'overlap_bound':
+                assert not vectors
+                table = tables[k,typ,'base',0]
+                for p in range(1<<k):
+                    for q in range(1<<k):
+                        for e in (0,1):
+                            table[p,q,e] += weight*overlap_value(p,q,e,i,j,sign,parameters)
+            else:
+                vector, = vectors
+                assert k+4 <= n and len(vector) == 1<<k
+                def observations():
+                    for q in range(1<<k):
+                        for p in range(q+1):
+                            for e in range(1 if p&q else 2):
+                                yield (2*((q<<k)+p)+e,p,q,e)
+                square = [(z,F(weight*vector[p]*vector[q],22500))
+                          for z,p,q,e in observations() if vector[p]*vector[q]]
+                table = tables[k,typ,'pair',0]
+                for z,p,q,e in observations():
+                    value = overlap_value(p,q,e,i,j,sign,parameters)
+                    for other,coef in square:
+                        table[z,other] += value*coef
+            continue
         if kind == 'complement_line':
             from neighborhood_paths import complement_line
             mask, patterns, raw_slope = args

@@ -52,7 +52,7 @@ In the balanced complete tripartite graph the minimum fraction of edges is zero 
 
 ## Strict half improvement for triangle-free graphs
 
-Write d=2E. For each η>0, triangle-free three-colorable graphs with d≥1/6+η admit a half of cost at most (1/6−δ)E for some δ=δ(η)>0. Consequently there exists ε>0 such that the sparse-half conjecture holds for every three-colorable triangle-free graph through ordered density 6/25+ε. The same conclusion, with possibly smaller ε, allows a partition into three classes with at most εn² internal edges. The argument gives no numerical value of ε.
+Write d=2E. For each η>0, triangle-free three-colorable graphs with d≥1/6+η admit a half of cost at most (1/6−δ)E for some δ=δ(η)>0. Consequently there exists ε>0 such that the sparse-half conjecture holds for every three-colorable triangle-free graph through ordered density 6/25+ε. The same conclusion, with possibly smaller ε, allows a partition into three classes with at most εn² internal edges. For proper three-colorings a separate [codegree stability argument](TRIPARTITE_MOMENTS.md) gives ε=1/50000.
 
 It suffices by colored graphon compactness to exclude equality when d>1/6. Let W be a symmetric [0,1]-valued triangle-free graphon with a proper three-coloring and β=E/6>0. The preceding all-pairs bound at p=1/2 applies because an independent half would cost zero. Strict convexity forces all three pair masses to be 2/3, so each color has mass 1/3. Each pair has the same edge mass and each trial taking one class and half of another attains β. Within the partially selected class, choosing vertices with smaller degrees into the full class cannot reduce the cost. Thus almost every vertex has constant weighted degree h into each other class. The equal pair masses give h=d/2.
 

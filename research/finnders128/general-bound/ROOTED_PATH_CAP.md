@@ -25,3 +25,15 @@ As a consequence write d(x) for the degree of a random vertex x and V for its va
     (2+8T)V ≤ ρ−2ρ²−8T(1−ρ)²−s(1−ρ)−b.
 
 For ρ≤1/5 the right side increases with ρ. With s=1/20 the expression at u=0.194, a=0.244 gives V<0.002452. At u=1/5 and a=0.27 it gives V<0.003895. These are joint restrictions on the degrees in a possible counterexample.
+
+## Keeping the common neighborhood
+
+Write c=|N(x)∩N(y)|, Δ=d(x)−d(y), and r=1−|N(x)∪N(y)|. Allocate the whole intersection to either A or B, leaving the two exclusive neighborhoods in their respective independent classes. Their cross-edge mass is still J, their size difference is w=Δ±c, and the complementary fill has z(1−z)=(1−w²/r²)/4. Retaining this factor in the target term and the actual r² in the partition gain yields
+
+    J + 4T/(1−w²/r²) + Kr² ≤ ρ/2,
+
+where K is the maximum nonnegative gain coefficient used in the earlier path bound, so K=(−4T−path_upper(0,a,U))/(1−U)². In particular the denominator is positive because each independent side has size strictly below one half. For any 0<t≤1 put A₀=4T/t³ and H=A₀(1−t)³. Since |w|≤1−r, one has (A₀−4T/r²)w²≤H. When the coefficient is positive, differentiate (A₀−4T/r²)(1−r)² to see that its maximum is attained at r=t. Otherwise the inequality follows from H≥0. Expanding 1/(1−v)≥1+v gives
+
+    J + A₀(Δ±c)² + Kr² ≤ ρ/2 − 4T + H.
+
+A fresh vertex contributes the signed indicator 1_N(x)−1_N(y)±1_(N(x)∩N(y)) to w. Two independent fresh vertices give its square, and the analogous product of outside indicators gives r². On the same pair the edge indicator has mean ρ, and multiplying it by the two cross-neighborhood indicators in either orientation gives mean J. Conditioning on roots, these estimates also permit multiplication by a square on two further fresh vertices. The verifier implements both signs and both kinds of row.
