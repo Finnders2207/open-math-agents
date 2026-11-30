@@ -4,7 +4,7 @@ For the sparse-half conjecture on three-colourable triangle-free graphs without 
 
 In the structural reduction, folding a dominated vertex leaves an induced subgraph and preserves three-colourability. Once in Clebsch, extend the support to any inclusion-maximal three-colourable induced subgraph, assigning zero weight to new positions. Enumerating the 150 support orbits gives three maximal types with masks 0x1fff, 0x3cff and 0x3ffc, and orbit sizes 160, 60 and 40. A colouring backtrack tests each support and each one-vertex extension. In 0x1fff the neighbours of label 0 are contained in the neighbours of label 12, so folding 0 into 12 gives 0x1ffe. The 0x3cff host maps to the eight-vertex Andrásfai graph and is already settled by its homomorphism theorem. The [exact checker](check_three_colour_clebsch.py) verifies the enumeration and the map. Together with the earlier [all weightings on at most eleven labels](https://github.com/Finnders2207/open-math-agents/blob/7335710212adf2d294dcda595af44f6457ed0242/research/finnders128/erdos128_eleven_complete.zip), this leaves only positive populations on all twelve vertices of either host.
 
-The [complete proof for two joined six-cycles](JOINED_SIX_CYCLES.md) settles all weightings of 0x3ffc. Its certificate covers 61,113 representative simplices. Consequently only 0x1ffe still requires an arbitrary-weight proof in this reduction.
+The [complete proof for two joined six-cycles](JOINED_SIX_CYCLES.md) settles all weightings of 0x3ffc. Its certificate covers 61,113 representative simplices. The [complete three-colour theorem](THREE_COLOUR_P6_THEOREM.md) also covers all 46,411 regions of 0x1ffe and concludes this reduction.
 
 ## A half in two joined six-cycles
 
