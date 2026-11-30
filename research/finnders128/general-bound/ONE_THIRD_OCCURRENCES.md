@@ -1,5 +1,7 @@
 # Two remaining systems of root neighbourhoods at minimum degree n/3
 
+A subsequent counting argument reduces the second configuration to the first in every case. [Six roots suffice](SIX_ROOT_BOUNDARY.md)
+
 A maximal triangle-free counterexample to the sparse-half conjecture with minimum degree n/3 must have at least one of the following two configurations.
 
 1. There is an induced six-cycle. Each of its six vertices has degree n/3, and every vertex in the whole graph has exactly two neighbours on the cycle.

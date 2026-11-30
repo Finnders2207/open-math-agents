@@ -40,10 +40,10 @@ def mandatory_patterns(a):
         must |= more
 
 
-def slice_incidence(patterns):
+def slice_incidence(patterns, equations=12):
     m = len(patterns)
     pts = [tuple(F(i == j) for i in range(m)) for j in range(m)]
-    for root in range(12):
+    for root in range(equations):
         cols = [j for j, p in enumerate(patterns) if p >> root & 1]
         values = [sum(v[j] for j in cols) - F(1,3) for v in pts]
         pos = [j for j, x in enumerate(values) if x > 0]
