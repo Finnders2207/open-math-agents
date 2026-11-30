@@ -37,6 +37,6 @@ Run `python3 check_mixed_three_colour.py` with assertions enabled in the accompa
 | Exterior blocks | Starting cells | Verified leaves | Largest coefficient |
 |---|---:|---:|---:|
 | One | 1 | 5 | 2279/114048 |
-| Two | 342 | 5525 | 3455977/172800000 |
+| Two | 342 | 5274 | 3455977/172800000 |
 
 The larger of these bounds leaves a margin of 23/172800000 below 1/50.
