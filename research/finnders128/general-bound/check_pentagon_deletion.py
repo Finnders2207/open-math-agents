@@ -66,4 +66,12 @@ if __name__=='__main__':
     hi=(F(1,2)-2*p)/p
     assert 0<lo<=hi<1
     assert 4*(2+hi**2)*b/(p*lo)<F(1,61)
-    print('PASS: all six choices verified across',result[1],'boxes; edge tolerance',b)
+    q=F(1,61)
+    gap=F(17,11895)
+    def improvement(u):
+        return u*(F(1,25)-2*u/5+gap)-2*gap/5
+    assert q<50*gap<F(1,5)
+    assert F(2,5)-10*gap>F(23,70)==F(2,7)*F(4,5)+F(1,10)
+    assert improvement(q)==0 and improvement(50*gap)>0
+    assert F(1,5)-gap==F(2362,11895)
+    print('PASS:',result[1],'boxes; edge tolerance',b,'and density threshold',F(1,5)-gap)
