@@ -60,3 +60,9 @@ More generally, let E be the number of edges outside the permitted Clebsch label
     E + (4/25)δ ≤ 1/675
 
 suffices for the sharp sparse-half conclusion under a distance-two translation. This permits missing allowed edges. Moving occupancy between two fractional vertices makes edge cost affine or concave, so rounding gives a set of floor(n/2) vertices at no additional cost.
+
+## Eight arbitrary classes in one cube
+
+A separate asymmetric family has the sharp bound 1/64. In the four-column model, make the eight labels of the first bipartite cube equal and give the eight labels of the other cube arbitrary masses. Write X,Y for their total masses. Take either bipartition class from the first cube, of mass X/2. In the second cube at least one bipartition class has mass at least Y/2, so take Y/2 from it. Each selected vertex there sees exactly one selected first-cube label, of mass X/8. Both selections are independent inside their respective cubes. Hence β≤XY/16≤1/64, with equality possible on uniform Clebsch. If the permitted label pairs have missing edges the same upper bound holds.
+
+More generally, if some bipartition class of the first cube permits selecting X/2 mass with no individual label contributing more than b, the same construction gives β≤bY/2. The condition can be checked by capping each label mass on that side at b and summing. This supplies a test for fully asymmetric populations as well.
