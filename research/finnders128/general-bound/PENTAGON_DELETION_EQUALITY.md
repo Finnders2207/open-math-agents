@@ -1,0 +1,15 @@
+# Strictness and equality for the pentagon perturbation bounds
+
+In each of the vertex-deletion, edge-deletion and high-density theorems below, the unique fractional equality graph is a complete balanced five-cycle blow-up, allowing zero classes and splits into twins. The ordinary floor-sized half inherits the upper bound. Fractional equality refers to the optimum before rounding.
+
+For the [vertex-deletion theorem](PENTAGON_VERTEX_DELETION.md), the exact six-choice test still passes on the entire box after reducing the allowed missing-edge coefficient A to A′=999A/1000 in both B=A′−qI/p and the term A′E/q. The allowance for an unlabelled vertex can also be reduced by 1/10000 at the same time. The integer checker closes all 3,350 boxes. The true savings from a missing permitted edge are at least A. Thus, for independence ratio below 2/5, writing U for the mass of the two full labels in a trial, the proof gives
+
+    β ≤ 1/50 − Var(U)/2 − A(M+D)/1000 − Z/10000.
+
+Here M counts missing permitted edges inside the core, D missing permitted edges from labelled exterior vertices to the core, and Z is the unlabelled mass. Equality would force M=D=Z=0. The local inequalities and the charge for pairs of exterior vertices then give zero expected cost from all incompatible edges. Every incompatible label pair occurs fully selected with positive probability in the ten trials, so there are no incompatible edges. The graph now maps to a pentagon. The average of the five nonconsecutive class pair masses is 2/5, giving an independent set of mass at least 2/5. This contradicts the independence assumption and proves strictness below 2/5.
+
+At independence ratio 2/5, the [endpoint classification](INDEPENDENCE_NEAR_TWO_FIFTHS.md) leaves only the uniform pentagon and the uniform Petersen. The independent-set bound is strict above 2/5. The Petersen graph has no homomorphism to a pentagon. To check this, a homomorphism maps its outer pentagon isomorphically to the target. Each matched inner vertex now has two possible images. None of the 32 assignments respects all five step-two edges of the inner pentagon. In a balanced Petersen blow-up, every one of its ten classes has mass 1/10. Deleting at most 1/61 of the vertices leaves a positive representative in every class, so this graph fails the vertex-deletion hypothesis. Balanced pentagon blow-ups attain equality. [Exact certificate](check_pentagon_deletion.py)
+
+For the [edge-deletion theorem](PENTAGON_EDGE_DELETION.md), the branch s≥2/5+δ is strict by the term −δ²/2 or by an independent template half. The branch AM>Sb is also strict. The remaining case AM≤Sb meets the vertex-deletion condition since 4Sb/(pA)<1/61, including when AM=Sb. The same equality classification follows.
+
+In the [high-density theorem](DENSE_PENTAGON_BOOTSTRAP.md), a graph with independence ratio below 2/5 was shown to satisfy the vertex-deletion hypothesis. For larger ratios the endpoint argument applies directly, and a balanced Petersen blow-up has only 3n²/20 edges. Thus the high-density threshold also has only the balanced pentagon at equality.

@@ -4,7 +4,7 @@ from functools import cache
 from itertools import product
 from math import lcm
 
-def verify(q,level=5):
+def verify(q,level=5,strict=False):
     p=F(1,5)-q
     upper=F(1,5)+q
     lo=(F(1,10)-q)/upper
@@ -14,13 +14,16 @@ def verify(q,level=5):
     I=(1+hi)/5
     S=(2+hi**2)/5
     K=(2+hi)/5
+    if strict:
+        A*=F(999,1000)
     B=A-q*I/p
     assert B>0 and S/2<=I and K>=F(1,2)
     # Each entry of v records the core neighbour mass in a five-cycle class.
     unit=lcm(p.denominator,upper.denominator)*2**level
     lower=int(p*unit)
     top=int(upper*unit)
-    coeff=(B,A/q,S,I,K,F(7,50)-3*q/25-K*q)
+    saving=F(7,50)-3*q/25-K*q-(F(1,10000) if strict else 0)
+    coeff=(B,A/q,S,I,K,saving)
     scale=lcm(*(v.denominator for v in coeff))
     b,e,s,i,k0,free=(int(v*scale) for v in coeff)
     @cache
@@ -58,6 +61,11 @@ if __name__=='__main__':
     assert __debug__
     result=verify(F(1,61))
     assert result==(True,3342), result
+    assert verify(F(1,61),strict=True)==(True,3350)
+    # A homomorphism of an outer pentagon to itself can be normalized to the identity.
+    # The inner vertices of Petersen form a five-cycle with step two.
+    assert all(any((s[j]-2-s[(j+2)%5])%5 not in (1,4) for j in range(5))
+               for s in product((-1,1),repeat=5))
     b=F(1,5800)
     delta=20*b/3
     p=F(1,5)-2*delta
