@@ -1,6 +1,6 @@
 # A minimum-degree result for graphs mapping onto Clebsch
 
-A triangle-free graph of minimum degree at least 3n/10 which admits a vertex-surjective homomorphism onto the sixteen vertices of the Clebsch graph has a sparse half. Edges between allowed pairs of classes may be missing, and the sixteen class sizes may differ. This treats an irregular region of the [two-template reduction](REGULAR_NO_SIX_PATH.md).
+A triangle-free graph of minimum degree at least 3n/10 which admits a vertex-surjective homomorphism onto the sixteen vertices of the Clebsch graph has a sparse half. Edges between allowed pairs of classes may be missing, and the sixteen class sizes may differ. This treats an irregular region of the [single-template reduction](REGULAR_NO_SIX_PATH.md).
 
 Let w be the vector of class masses, and complete the permitted pairs. Write A for the ordinary Clebsch adjacency matrix, dᵥ=(Aw)ᵥ, and ρ=Σwᵥdᵥ. Every class contains a vertex, hence dᵥ≥a=3/10 from the original minimum degree. If any dᵥ>2/5 the union of its neighbouring classes is independent and has mass greater than 2/5. Razborov's independence bound then supplies a sparse half. Assume dᵥ≤2/5 throughout. [Razborov, Theorem 3.6](https://arxiv.org/pdf/2104.09406)
 
