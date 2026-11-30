@@ -68,3 +68,9 @@ A separate asymmetric family has the sharp bound 1/64. In the four-column model,
 More generally, if some bipartition class of the first cube permits selecting X/2 mass with no individual label contributing more than b, the same construction gives β≤bY/2. The condition can be checked by capping each label mass on that side at b and summing. This supplies a test for fully asymmetric populations as well.
 
 More generally individual labels in both cubes may be arbitrary if each pair total is at most 8/25 of the mass of its cube. Equal pair totals within each cube give the sharp 1/64 with any splitting of all eight pairs. [Two bipartite parts](TWO_BIPARTITE_PARTS.md)
+
+## One freely split pair in each layer
+
+For a distance-two translation the sharp 1/54 bound still holds when one opposite pair in each crown layer splits its mass arbitrarily. All pair totals can vary. In one layer, exchanging the two signs everywhere is an automorphism fixing the opposite layer pointwise. If all other pairs in this layer split evenly, it induces both permutations of the exceptional pair and preserves all exterior capacities. Replacing that pair's equal capacities by an arbitrary split can only improve the half by the [majorization comparison](CLEBSCH_PETERSEN_SHELL.md). Apply this separately in both layers. The symmetric extremizer remains in the family, proving sharpness.
+
+Consequently the earlier condition E+(4/25)δ≤1/675 may use the sum of pair discrepancies after discarding the largest discrepancy **in each layer**. Equalize only the other pairs for the reference weights, then clip and refill. For a distance-four translation, exchanging all pairs simultaneously is an automorphism, so one freely split pair preserves the sharp 1/64 bound. There the same transfer gives E+(4/25)δ′≤7/1600 with δ′ the sum after discarding the single largest discrepancy.
