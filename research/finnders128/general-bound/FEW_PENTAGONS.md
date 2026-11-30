@@ -53,3 +53,21 @@ More than half the vertices have at least λn common neighbours with v, and the 
 To prove this take B as in the positive-threshold construction. If b≤1/2, fill A to a half from C at constant fraction s/c. Every C vertex contributes fewer than λn neighbours in A, giving crossing cost at most λs. The cost within C is at most s²/4 by Mantel. Their sum is 1/50. Hence b>1/2. A fractional half at constant weight 1/(2b) on B costs e(B)/(4b²), using normalized edge mass. Consequently e(B)>4b²/50>1/50. Each edge in B contributes at least 2λ²n² labelled walks rooted at v, which proves the claim.
 
 The function λ=1/(50s)−s/4 increases as a increases. At every vertex of degree at least n/4, a counterexample therefore has rooted labelled count greater than (49/4000000)n⁴. At every vertex of degree at least n/3 the lower bound is (2209/9000000)n⁴. Vertices of degree at least n/2 already supply an independent half. For distinct unoriented pentagons through a specified vertex divide the rooted count by two.
+
+## A stronger moment inequality from the codegrees themselves
+
+One can improve the rooted bound and then average it without a loss from exceptional vertices. Put τ=1/50. For 0≤a<1/2 set s=1/2−a and define
+
+    H(a) = max(0, (1+2s)(τ/s−s/4)).
+
+Write p_v for the labelled five-cycle count rooted at v divided by n⁴. Any triangle-free counterexample with β(G)>τ satisfies p_v≥2τH(a)² at each vertex of normalized degree a, with strict inequality when H(a)>0. Consequently its overall labelled density satisfies p≥2τH(ρ)², strictly when ρ>1/2−√(2/25). In particular average degree at least 3n/10 forces more than **49n⁵/2500000** distinct unoriented pentagons.
+
+Here is a direct proof. For fractions of vertex counts use the uniform measure on vertices, allowing vertex cells to split at a quantile. Let c(x)=|N(v)∩N(x)|/n. This vanishes on A=N(v). Of the vertices outside A take the mass s with smallest codegrees and call it S. The half A∪S has cost at most ∫_S c+s²/4 by Mantel's bound on the selected subgraph. This bound also holds for fractional selections by blowing up vertices, or just by doubling the graph to make the half integral. Thus ∫_S c>L=τ−s²/4. Assume L>0. The other half of the vertices outside A, of mass 1/2, all have c at least the mean of c on S, which exceeds L/s.
+
+Set K=(1+2s)L/s=H(a). The total mass of the capped profile f(x)=min(1,c(x)/K) is at least 1/2. Indeed if at least half the vertices have c≥K this is immediate. Otherwise all of S has c≤K. Its contribution to ∫f exceeds L/K; the remaining half outside A contributes at least (1/2)L/(sK). Their sum is 1/2. Scale the profile down to mass 1/2. The exact rooted cycle identity is
+
+    p_v = (2/n²) Σ_{xy∈E(G)} c(x)c(y).
+
+The cost of the resulting half is at most p_v/(2K²), by the pointwise bound f≤c/K. This proves the rooted inequality. The previously stated majority of vertices with codegree at least λn still holds with its original threshold λ.
+
+On its positive range H as a function of s is τ/s+2τ−s/4−s²/2. It increases with a and has second derivative 2τ/s³−1≥0 there, since s²<4τ and s≤1/2. Joining to zero on the left in the variable a preserves convexity, as does squaring a nonnegative increasing convex function. Averaging the rooted inequality and applying Jensen gives the assertion for ρ, with a strict inequality if some vertex has H>0. For ρ≥3/10, H(ρ)≥7/100, and the unoriented density is p/10. This bound also holds with the larger right-hand side given by the actual degree-by-degree average before Jensen.

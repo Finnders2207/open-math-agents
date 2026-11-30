@@ -17,6 +17,10 @@ def check_numbers():
     for s, bound in [(Q(1, 4), Q(49, 4000000)), (Q(1, 6), Q(2209, 9000000))]:
         threshold = (Q(1, 50) - s*s/4) / s
         assert threshold**2 / 25 == bound
+    s = Q(1, 2) - Q(3, 10)
+    improved = (1 + 2*s) * (Q(1, 50)/s - s/4)
+    assert improved == Q(7, 100)
+    assert 2 * Q(1, 50) * improved**2 / 10 == Q(49, 2500000)
     gamma = Q(1, 5000)
     assert 1 + 1 / (2 * (1 - gamma) ** 4) + Q(1, 4) < 2
     assert target + 2 * gamma == Q(1, 50)
