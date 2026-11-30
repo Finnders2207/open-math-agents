@@ -30,6 +30,8 @@ There are 41 leaves in the finite check. Their largest verified coefficient is 4
 
 The largest mixed coefficient across all Vega certificates is 232559/11628000, exactly 1/11628000 below 1/50. Thus if G has chromatic number at least four and minimum degree greater than n/3, it has a floor-sized half spanning at most (1/50 − 1/11628000)n² edges. Indeed, any maximal triangle-free extension of G still needs at least four colours and hence cannot be a blow-up of a three-colourable Andrásfai graph. In particular, equality examples in the strict minimum-degree range must be three-colourable.
 
+At minimum degree exactly n/3, a minimax argument yields further cases. In particular the conclusion holds if at most five vertices have degree n/3, or if those vertices induce a forest. [Boundary proof](ONE_THIRD_BOUNDARY.md)
+
 ## Reproduction and scope
 
 With Python 3.10 or newer, run both commands with assertions enabled in the extracted directory:
