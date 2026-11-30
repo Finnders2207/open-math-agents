@@ -43,3 +43,23 @@ If some yₖ+2a≥1/2, take pair k from Y and the other two pairs from X. Its is
 In the remaining case every complementary choice, with two Y pairs and the remaining X pair, has sufficient total mass. The three Y pairs have signed imbalances given by their mass on one bipartition class minus their mass on the other. Choose two whose imbalances have the same weak sign. Their matching edge mass is at most uv/2, where u≤v are their pair totals, because it equals half the product of their totals minus half the product of their imbalances. Fill the isolated X pair and the larger Y pair first, then use a constant fraction of the smaller Y pair if necessary. The resulting cost is at most v(1/2−a−v)₊/2≤(1/2−a)²/8≤1/50, since a≥1/10. This argument imposes no symmetry on the weights in the second six-cycle.
 
 The same two-pair choice works with both cycles split arbitrarily internally if xᵢ=X/3 and yᵢ=Y/3 for every column and the heavier cycle has mass X≤18/25. Choose the same-weak-sign pair in that heavier cycle. Both selected pair masses are X/3, the isolated mass is Y/3, and the raw side has mass (1+X)/3≥1/2. After the isolated pair and one whole X pair, only 1/6 remains, for cost at most X/36≤1/50.
+
+## Equal column totals with completely arbitrary splits
+
+Assume xᵢ=X/3 and yᵢ=Y/3 for all three columns, and exchange the cycles so X≥Y. Within each pair its two members can have any nonnegative masses adding to its total. Then
+
+    β ≤ min(X/36, XY/12) ≤ 1/54.
+
+The second trial is the two-bipartite-parts construction with crossing proportion 1/3. For the first, take two X pairs whose signed imbalances have the same weak sign and the remaining Y pair. Their raw mass is (1+X)/3≥1/2. Take the whole Y pair, one entire X pair and then enough of the other X pair in constant proportion to add the remaining 1/6. The matching edge mass between the two X pairs is at most (X/3)²/2, giving X/36. On [1/2,2/3] use X/36; on [2/3,1] use X(1−X)/12, which decreases there. Equality therefore requires X=2/3. [Bipartite-parts argument](TWO_BIPARTITE_PARTS.md)
+
+At X=2/3, equality also requires that each of the three X pairs split evenly. If two imbalances have strictly the same sign the matching mass in the preceding trial is strictly smaller. Otherwise, if any imbalance is nonzero there is also a zero imbalance. Take the nonzero pair in full and the balanced pair partially. Transfer some of the partial occupancy inside the balanced pair to its member with the smaller neighbour mass. Both members have positive slack since the fill fraction is 3/4. This strictly improves the half.
+
+There is an exact formula for the remaining light-cycle splits, which includes asymmetric equality cases. Work in units with total mass 18: every heavy label has capacity two and light pair i has capacities 1+hᵢ and 1−hᵢ, where −1≤hᵢ≤1. Then the minimum edge cost of mass nine is
+
+    6 − 2 max(0, h₁h₂, h₁h₃, h₂h₃).
+
+To obtain the normalized minimum divide by 18². Consequently the exact coefficient 1/54 occurs precisely when the heavy labels all have mass two in these units and there are at most one strictly positive and at most one strictly negative light imbalance, with exchange of layers and relabelling permitted. Two light pairs can therefore be unbalanced at the extremum.
+
+Permute columns and, if necessary, reverse the light signs in all three columns to arrange h₁≥h₂≥h₃ and h₂≥0. Then h₁h₂ is the largest of the four products in the formula. For the upper bound take the full light pairs 1 and 2 and the full heavy pair 3. They have mass eight and span 2−2h₁h₂ edges. One unit from a heavy label of column 1 completes the half and adds four edges.
+
+For the lower bound an optimum has at most one partially occupied label by concavity along a two-label transfer. Fix a mask of full labels and a candidate partial label. Its residual occupancy is an affine function of the three imbalances. Intersect the ordered parameter region with the two constraints that this occupancy lies between zero and the label capacity. On that polytope subtract 6−2h₁h₂ from the cost of the profile. This is a quadratic polynomial. The checker constructs every vertex as an intersection of three independent supporting planes, using homogeneous integer coordinates. It evaluates the symmetric bilinear form of the homogenized difference at every pair of polytope vertices. All values are nonnegative, so every convex combination has nonnegative quadratic difference. There are 12,310 feasible mask-and-pivot domains, including lower-dimensional ones. All tests use integer arithmetic. [Exact formula checker](check_two_cycle_splits.py)
