@@ -69,6 +69,41 @@ def verify():
     print(f'PASS: exact two-spoke minimum on {count:,} feasible profile regions.')
 
 
+def check_coordinate_obstruction():
+    from check_regular_p6 import CLEBSCH, VERTICES, INDEX, induced, optimum
+    from itertools import combinations
+    weights = [90,308,1268,85,1124,355,284,1443,1,76,1080,1464]
+    full = [0]+weights+[0,0,0]
+    n = sum(full)
+    assert n == 7578
+    rows = induced(CLEBSCH,0x1ffe)
+    alpha = max(sum(weights[i] for i in ids)
+                for k in range(13) for ids in combinations(range(12),k)
+                if all(not (rows[i] >> j & 1) for i,j in combinations(ids,2)))
+    assert alpha == 3031 and 5*alpha < 2*n
+    costs=[]
+    for k in range(5):
+        for bit in (0,1):
+            matching=[]
+            for i,v in enumerate(VERTICES):
+                j=INDEX[v ^ (31 ^ (1<<k))]
+                if (v>>k & 1)==bit and i<j:
+                    matching.append(tuple(sorted((full[i],full[j]),reverse=True)))
+            assert len(matching) == 4
+            gap = max(0,n//2-sum(large for large,small in matching))
+            cost = 0
+            for large,small in sorted(matching):
+                used = min(gap,small)
+                cost += large*used
+                gap -= used
+            if not gap:
+                costs.append(cost)
+    assert min(costs) == 1148561 and 50*min(costs)>n*n
+    assert optimum(rows,weights)*n*n == 910050
+    print('PASS: the five coordinate cuts miss the unrestricted optimum on the stated 12-label weighting.')
+
+
 if __name__=='__main__':
     assert __debug__
     verify()
+    check_coordinate_obstruction()

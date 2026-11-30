@@ -45,3 +45,15 @@ Put x=1−q and let d be half the sum, over the ten Petersen labels, of the abso
     E + (8/25)d ≤ (3533/494900)q.
 
 Indeed clipping the reference half to actual capacities loses at most d mass, and its cost is at most the reference value plus E. The core completion bound then gives the conclusion. For the two-spoke host the exact table gives the stronger allowance 1/50 minus the tabulated cost in total-mass-one units. In particular that cost is at most x²/50: the first expression is at most 2p², and throughout the second range the second expression differs from the first by b(p−t/2)≤0. Thus E=0 and d≤(1−x²)/16 suffice even for unequal Petersen populations on this twelve-vertex host. [Core completion inequality](CLEBSCH_TRANSLATIONS.md)
+
+## Arbitrary edges outside a Petersen subgraph
+
+There is also a direct result for triangle-free graphs without a Clebsch homomorphism assumption. Suppose a fraction 1−q of the vertices splits into ten equal classes indexed by the pairs on five symbols. Within this core, edges may occur only between disjoint pairs. Call an outside vertex good if, for some symbol i, every core class it sees contains i. Outside vertices may have arbitrary edges to one another. Write b for the fraction of all vertices which are outside and fail the good-vertex condition. Then
+
+    2q+b ≤ 1/2  implies  β ≤ [2−q+2b−4qb+b²]/100.             (2)
+
+In particular all-good outside vertices of total mass q≤1/4 give β≤1/50−q/100. Even if only half the outside vertices are good, q≤1/5 suffices for the conjecture. When every permitted rectangle of the core is complete, triangle-freeness guarantees that a vertex's core labels pairwise intersect. Such a family either shares a symbol or consists of the three edges of a triangle. Thus the only possible bad vertices in that case have precisely those three core labels.
+
+Assign each good vertex to a witnessing symbol. Some symbol receives mass at least (q−b)/5. Take exactly z=(q−b)/5 from its assigned vertices, using a uniform fraction if necessary. This selection sees none of the six core labels avoiding the symbol. Those six labels induce at most three independent edges in the template, and each label has mass p=(1−q)/10. Choose one endpoint of each edge in full, then take the remaining 1/2−z−3p from the three opposite endpoints. The remaining amount is nonnegative. It fits since 6p+z≥1/2 is exactly the assumed size condition. Each additional unit costs at most p inside the core. The chosen exterior has edge mass at most z²/4 by the triangle-free Mantel bound, also for fractional occupancy by balanced blow-up and continuity. We obtain β≤p(1/2−z−3p)+z²/4, which expands to (2). Missing core edges can only help.
+
+More generally the same construction works with any z≤1/2 available in a single good group if 6p+z≥1/2, with cost at most p[1/2−z−3p]₊+z²/4. If the positive part vanishes, simply trim the three independent endpoint classes to the required mass.
