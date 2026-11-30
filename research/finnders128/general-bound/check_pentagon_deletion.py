@@ -4,11 +4,11 @@ from functools import cache
 from itertools import product
 from math import lcm
 
-def verify(q,level=5,strict=False):
+def verify(q,level=5,strict=False,refined=False):
     p=F(1,5)-q
     upper=F(1,5)+q
     lo=(F(1,10)-q)/upper
-    hi=(F(1,2)-2*p)/p
+    hi=(F(1,10)+2*q)/upper if refined else (F(1,2)-2*p)/p
     assert 0<lo<=hi<=1
     A=lo/5
     I=(1+hi)/5
@@ -82,4 +82,14 @@ if __name__=='__main__':
     assert F(2,5)-10*gap>F(23,70)==F(2,7)*F(4,5)+F(1,10)
     assert improvement(q)==0 and improvement(50*gap)>0
     assert F(1,5)-gap==F(2362,11895)
+    refined_q=F(1,57)
+    assert verify(refined_q,strict=True,refined=True)==(True,5446)
+    refined_b=F(1,5450)
+    delta=20*refined_b/3
+    p=F(1,5)-2*delta
+    upper=F(1,5)+3*delta
+    lo=(F(1,10)-delta)/upper
+    hi=(F(1,2)-2*p)/p
+    assert 0<lo<=hi<1 and 4*(2+hi**2)*refined_b/(p*lo)<refined_q
+    print('Refined deletion theorem: 5446 boxes, vertex tolerance',refined_q,'edge tolerance',refined_b)
     print('PASS:',result[1],'boxes; edge tolerance',b,'and density threshold',F(1,5)-gap)
