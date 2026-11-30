@@ -1,5 +1,7 @@
 # Sparse halves for four-chromatic triangle-free graphs at minimum degree n/3
 
+The subsequent three-colour argument settles the complete minimum-degree boundary. [Full boundary theorem](THREE_COLOUR_BOUNDARY.md)
+
 Let G be a four-chromatic triangle-free graph on n vertices with minimum degree at least n/3. There exists a set of floor(n/2) vertices spanning at most n²/50 edges. In particular, a counterexample to Erdős #128 with minimum degree at least n/3 must have a three-chromatic maximal triangle-free extension of minimum degree exactly n/3.
 
 To reduce to a maximal graph, add edges on the same vertices while preserving triangle-freeness. The minimum degree cannot decrease and the graph still needs at least four colours. The theorem of Li and Li gives four-colourability at this degree. A sparse half in the extension works in the original graph. Strictly above n/3 our previous proof covers all chromatic numbers, and bipartite graphs have an independent half. At the exact boundary we proved a counterexample must have six tight roots forming an induced cycle. The four-chromatic cases there reduce to two word shapes after the short cases are excluded. This note covers both shapes simultaneously for every remaining word length. [Li and Li](https://arxiv.org/abs/2609.24097) · [Dense case](SPARSE_HALVES_ABOVE_ONE_THIRD.md) · [Six roots](SIX_ROOT_BOUNDARY.md) · [Reduction to long words](FOUR_COLOUR_BOUNDARY_WORDS.md)
